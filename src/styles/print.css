@@ -1,0 +1,94 @@
+/* ------------------------------------------------------------------ */
+/* Print portal: hidden on screen, shown only when printing/saving PDF */
+/* ------------------------------------------------------------------ */
+
+.print-portal {
+  display: none;
+}
+
+/* Off-screen render used when exporting a direct PDF file. */
+.print-portal.is-capturing {
+  display: block !important;
+  position: fixed !important;
+  top: 0 !important;
+  left: -12000px !important;
+  width: 794px !important;
+  height: auto !important;
+  z-index: -10;
+  pointer-events: none;
+}
+
+.print-portal.is-capturing .doc-page {
+  box-shadow: none !important;
+}
+
+@page {
+  size: A4;
+  margin: 0;
+}
+
+@media print {
+  html,
+  body {
+    width: 210mm !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    background: #fff !important;
+  }
+
+  body > *:not(.print-portal) {
+    display: none !important;
+  }
+
+  .print-portal {
+    display: block !important;
+    position: static !important;
+    width: 210mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .print-portal .doc-page {
+    width: 210mm !important;
+    min-height: 297mm !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+    zoom: 1 !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .print-portal .exp-item,
+  .print-portal .edu-item,
+  .print-portal .cert-item,
+  .print-portal .p-section,
+  .print-portal .p-side-block,
+  .print-portal .m-section,
+  .print-portal .k-section,
+  .print-portal .k-side-block,
+  .print-portal .mn-section,
+  .print-portal .letter-sign {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .print-portal .g-block,
+  .print-portal .g-item,
+  .print-portal .g-cv-sign,
+  .print-portal .g-letter-sign,
+  .print-portal .e-section,
+  .print-portal .e-row {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .print-portal .tpl-profesional,
+  .print-portal .tpl-kreatif {
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+}

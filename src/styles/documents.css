@@ -1,0 +1,1785 @@
+/* ------------------------------------------------------------------ */
+/* Document page — shared                                              */
+/* ------------------------------------------------------------------ */
+
+.doc-page {
+  --doc-font: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', 'Segoe UI', sans-serif;
+  --ink: #1d2230;
+  --muted: #636a79;
+  --soft: #878e9e;
+  --rule: rgba(29, 34, 48, 0.12);
+  position: relative;
+  width: 794px;
+  min-height: 1123px;
+  overflow: hidden;
+  background: #fff;
+  color: var(--ink);
+  font-family: var(--doc-font);
+  font-size: 12.2px;
+  line-height: 1.62;
+  font-kerning: normal;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+.doc-page,
+.doc-page *,
+.doc-page *::before,
+.doc-page *::after {
+  box-sizing: border-box;
+}
+
+.doc-page.font-jakarta {
+  --doc-font: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', 'Segoe UI', sans-serif;
+}
+
+.doc-page.font-inter {
+  --doc-font: 'Inter Variable', Inter, Arial, sans-serif;
+}
+
+.doc-page.font-serif {
+  --doc-font: 'Source Serif 4 Variable', 'Source Serif 4', Georgia, serif;
+}
+
+.doc-page.density-rapat {
+  --doc-leading: 1.47;
+  --sec-gap: 17px;
+  --item-gap: 10px;
+}
+
+.doc-page.density-normal {
+  --doc-leading: 1.62;
+  --sec-gap: 24px;
+  --item-gap: 14px;
+}
+
+.doc-page.density-lega {
+  --doc-leading: 1.77;
+  --sec-gap: 31px;
+  --item-gap: 18px;
+}
+
+.doc-page p {
+  margin: 0;
+}
+
+.doc-page h1,
+.doc-page h2,
+.doc-page h3 {
+  margin: 0;
+  font-family: inherit;
+}
+
+.doc-page ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.doc-page img {
+  display: block;
+}
+
+.doc-avatar-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: rgba(var(--accent-rgb), 0.16);
+  color: var(--accent);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.doc-avatar-fallback svg {
+  width: 44%;
+  height: 44%;
+}
+
+/* Blank state */
+
+.doc-page.doc-blank-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 60px;
+  background: #fff;
+}
+
+.doc-blank {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  max-width: 360px;
+  font-family: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', sans-serif;
+  text-align: center;
+  color: var(--muted);
+}
+
+.doc-blank svg {
+  margin-bottom: 6px;
+  color: var(--accent);
+}
+
+.doc-blank strong {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+  color: #1d2230;
+}
+
+.doc-blank p {
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--muted);
+}
+
+/* Shared CV items */
+
+.exp-list,
+.edu-list,
+.cert-list {
+  display: block;
+}
+
+.exp-item + .exp-item,
+.edu-item + .edu-item,
+.cert-item + .cert-item {
+  margin-top: var(--item-gap);
+}
+
+.exp-top,
+.edu-top,
+.cert-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.exp-role,
+.edu-degree,
+.cert-name {
+  font-weight: 800;
+  line-height: 1.36;
+  letter-spacing: -0.005em;
+  color: #1a1f2d;
+}
+
+.exp-role {
+  font-size: 13px;
+}
+
+.edu-degree {
+  font-size: 12.8px;
+}
+
+.cert-name {
+  font-size: 12.4px;
+}
+
+.exp-period,
+.edu-period,
+.cert-year {
+  flex: none;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: #6f7687;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.exp-company {
+  margin-top: 2px;
+  font-size: 11.8px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--accent);
+}
+
+.exp-desc {
+  display: flex;
+  flex-direction: column;
+  gap: 3.5px;
+  margin-top: 7px;
+}
+
+.exp-desc li {
+  position: relative;
+  padding-left: 13px;
+  font-size: 11.9px;
+  line-height: var(--doc-leading);
+  color: #404655;
+}
+
+.exp-desc li::before {
+  content: '';
+  position: absolute;
+  top: 0.66em;
+  left: 1px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: 0.68;
+}
+
+.edu-school {
+  margin-top: 2px;
+  font-size: 11.6px;
+  line-height: 1.5;
+  color: #4b5263;
+}
+
+.edu-grade {
+  color: #6f7687;
+}
+
+.item-desc {
+  margin-top: 5px;
+  font-size: 11.5px;
+  line-height: var(--doc-leading);
+  color: #4b5263;
+}
+
+.cert-meta {
+  margin-top: 2px;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: #4b5263;
+}
+
+/* Shared cover letter body */
+
+.letter-body {
+  font-size: 12.1px;
+  line-height: 1.74;
+  color: #2e3444;
+}
+
+.letter-meta {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 20px;
+}
+
+.letter-recipient {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  font-size: 12px;
+  line-height: 1.55;
+  color: #2e3444;
+}
+
+.letter-kepada {
+  color: #677082;
+}
+
+.letter-date {
+  flex: none;
+  padding-top: 1px;
+  font-size: 11.7px;
+  line-height: 1.55;
+  color: #4c5364;
+  white-space: nowrap;
+}
+
+.letter-subject {
+  margin-bottom: 18px !important;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(var(--accent-rgb), 0.2);
+  font-weight: 800;
+  line-height: 1.55;
+  color: #1b2030;
+}
+
+.letter-subject span {
+  color: var(--accent);
+}
+
+.letter-greeting {
+  margin-bottom: 12px !important;
+  font-weight: 600;
+  color: #1b2030;
+}
+
+.letter-paragraphs {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  text-align: justify;
+  hyphens: auto;
+}
+
+.letter-placeholder {
+  font-style: italic;
+  color: #878e9e;
+}
+
+.letter-closing {
+  margin-top: 22px !important;
+  font-weight: 500;
+}
+
+.letter-sign {
+  display: flex;
+  flex-direction: column;
+  margin-top: 10px;
+}
+
+.letter-sign-space {
+  display: block;
+  height: 46px;
+}
+
+.letter-sign strong {
+  font-size: 12.4px;
+  font-weight: 800;
+  color: #1a1f2d;
+}
+
+/* ------------------------------------------------------------------ */
+/* Template 1 — Profesional                                            */
+/* ------------------------------------------------------------------ */
+
+.doc-page.tpl-profesional {
+  display: grid;
+  grid-template-columns: 252px minmax(0, 1fr);
+  align-items: stretch;
+  background: #fff;
+}
+
+.tpl-profesional .p-side {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 40px 26px 38px;
+  overflow: hidden;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.075) 0%, rgba(0, 0, 0, 0.14) 100%),
+    var(--accent);
+  color: #fff;
+}
+
+.tpl-profesional .p-side::before {
+  content: '';
+  position: absolute;
+  top: -150px;
+  right: -160px;
+  width: 320px;
+  height: 320px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.055);
+  pointer-events: none;
+}
+
+.tpl-profesional .p-side::after {
+  content: '';
+  position: absolute;
+  left: -90px;
+  bottom: -120px;
+  width: 240px;
+  height: 240px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.12);
+  pointer-events: none;
+}
+
+.tpl-profesional .p-side > * {
+  position: relative;
+  z-index: 1;
+}
+
+.tpl-profesional .p-side-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-bottom: 24px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.17);
+  text-align: center;
+}
+
+.tpl-profesional .p-avatar {
+  flex: none;
+  width: 122px;
+  height: 122px;
+  border: 4px solid #fff;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+  object-fit: cover;
+  box-shadow: 0 12px 24px -12px rgba(0, 0, 0, 0.5);
+}
+
+.tpl-profesional .p-avatar.doc-avatar-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 32px;
+  font-weight: 800;
+}
+
+.tpl-profesional .p-name {
+  margin-top: 17px;
+  font-size: 23px;
+  font-weight: 800;
+  line-height: 1.18;
+  letter-spacing: -0.025em;
+  color: #fff;
+  overflow-wrap: anywhere;
+}
+
+.tpl-profesional .p-role {
+  margin-top: 8px;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.tpl-profesional .p-side-block {
+  margin-top: 23px;
+}
+
+.tpl-profesional .p-side-title {
+  margin-bottom: 11px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+  font-size: 9.8px;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.66);
+}
+
+.tpl-profesional .p-contact {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tpl-profesional .p-contact li {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  font-size: 10.8px;
+  font-weight: 500;
+  line-height: 1.48;
+  color: rgba(255, 255, 255, 0.92);
+  overflow-wrap: anywhere;
+}
+
+.tpl-profesional .p-contact svg {
+  flex: none;
+  margin-top: 2px;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.tpl-profesional .p-side-edu {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 10.8px;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.86);
+  overflow-wrap: anywhere;
+}
+
+.tpl-profesional .p-side-edu strong {
+  font-size: 11.3px;
+  font-weight: 700;
+  color: #fff;
+}
+
+.tpl-profesional .p-side-edu em {
+  margin-top: 2px;
+  font-size: 10px;
+  font-style: normal;
+  color: rgba(255, 255, 255, 0.64);
+}
+
+.tpl-profesional .p-skills {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tpl-profesional .p-skills li {
+  position: relative;
+  padding-left: 14px;
+  font-size: 10.8px;
+  font-weight: 500;
+  line-height: 1.48;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.tpl-profesional .p-skills li::before {
+  content: '';
+  position: absolute;
+  top: 0.64em;
+  left: 0;
+  width: 4.5px;
+  height: 4.5px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.6);
+}
+
+.tpl-profesional .p-langs {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tpl-profesional .p-langs li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 10.8px;
+  line-height: 1.48;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.tpl-profesional .p-lang-name {
+  font-weight: 600;
+}
+
+.tpl-profesional .p-lang-level {
+  flex: none;
+  font-size: 9.4px;
+  color: rgba(255, 255, 255, 0.64);
+  white-space: nowrap;
+}
+
+.tpl-profesional .p-main {
+  min-width: 0;
+  padding: 44px 40px 44px 38px;
+}
+
+.tpl-profesional.doc-cover .p-main {
+  padding-top: 52px;
+}
+
+.tpl-profesional .p-section + .p-section {
+  margin-top: var(--sec-gap);
+}
+
+.tpl-profesional .p-heading {
+  margin-bottom: 13px;
+  padding-bottom: 7px;
+  border-bottom: 1.5px solid rgba(var(--accent-rgb), 0.24);
+  font-size: 15.5px;
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  color: var(--accent);
+}
+
+.tpl-profesional .p-summary {
+  font-size: 12.1px;
+  line-height: var(--doc-leading);
+  color: #3c4252;
+}
+
+.tpl-profesional .p-letter .letter-meta {
+  margin-bottom: 22px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Template 2 — Modern                                                 */
+/* ------------------------------------------------------------------ */
+
+.doc-page.tpl-modern {
+  display: flex;
+  flex-direction: column;
+  padding: 44px 48px 46px;
+  background: #fff;
+}
+
+.tpl-modern .m-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 24px;
+  padding-bottom: 20px;
+  border-bottom: 2px solid var(--accent);
+}
+
+.tpl-modern .m-head-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.tpl-modern .m-name {
+  font-size: 31px;
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+  color: #171b2a;
+  overflow-wrap: anywhere;
+}
+
+.tpl-modern .m-role {
+  margin-top: 6px;
+  font-size: 12.4px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--accent);
+}
+
+.tpl-modern .m-contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin-top: 13px;
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 1.45;
+  color: #596173;
+}
+
+.tpl-modern .m-contact-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  overflow-wrap: anywhere;
+}
+
+.tpl-modern .m-contact-item svg {
+  flex: none;
+  color: var(--accent);
+}
+
+.tpl-modern .m-photo {
+  flex: none;
+  width: 84px;
+  height: 84px;
+  border-radius: 20px;
+  background: #f0f0f7;
+  object-fit: cover;
+  box-shadow: 0 0 0 4px rgba(var(--accent-rgb), 0.14);
+}
+
+.tpl-modern .m-photo.doc-avatar-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent);
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.tpl-modern .m-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sec-gap);
+}
+
+.tpl-modern .m-section {
+  margin: 0;
+}
+
+.tpl-modern .m-section-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  font-size: 10.6px;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.tpl-modern .m-section-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: rgba(var(--accent-rgb), 0.18);
+}
+
+.tpl-modern .m-summary {
+  font-size: 12.1px;
+  line-height: var(--doc-leading);
+  color: #3c4252;
+}
+
+.tpl-modern .m-timeline {
+  margin-left: 4px;
+  padding-left: 20px;
+  border-left: 1.5px solid rgba(var(--accent-rgb), 0.22);
+}
+
+.tpl-modern .m-timeline .exp-item {
+  position: relative;
+}
+
+.tpl-modern .m-timeline .exp-item::before {
+  content: '';
+  position: absolute;
+  top: 4px;
+  left: -25.2px;
+  width: 9px;
+  height: 9px;
+  border: 2.2px solid var(--accent);
+  border-radius: 50%;
+  background: #fff;
+}
+
+.tpl-modern .m-timeline .exp-item + .exp-item {
+  margin-top: calc(var(--item-gap) + 2px);
+}
+
+.tpl-modern .m-timeline .exp-top {
+  align-items: center;
+}
+
+.tpl-modern .exp-role {
+  font-size: 13.1px;
+}
+
+.tpl-modern .exp-period {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(var(--accent-rgb), 0.09);
+  color: var(--accent);
+  font-size: 9.6px;
+  font-weight: 700;
+}
+
+.tpl-modern .exp-company {
+  color: #4a5163;
+}
+
+.tpl-modern .exp-desc {
+  margin-top: 6px;
+}
+
+.tpl-modern .edu-item {
+  padding-left: 14px;
+  border-left: 2px solid rgba(var(--accent-rgb), 0.2);
+}
+
+.tpl-modern .m-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+
+.tpl-modern .m-skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tpl-modern .m-skill {
+  display: inline-flex;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(var(--accent-rgb), 0.09);
+  color: #2f3550;
+  font-size: 10.6px;
+  font-weight: 600;
+  line-height: 1.42;
+}
+
+.tpl-modern .m-langs {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tpl-modern .m-lang {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid rgba(29, 34, 48, 0.08);
+  font-size: 11.2px;
+  line-height: 1.45;
+}
+
+.tpl-modern .m-lang:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.tpl-modern .m-lang strong {
+  font-weight: 600;
+  color: #2e3444;
+}
+
+.tpl-modern .m-lang span {
+  flex: none;
+  font-size: 10.1px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.tpl-modern.doc-cover .m-header {
+  margin-bottom: 28px;
+  padding-bottom: 17px;
+}
+
+.tpl-modern.doc-cover .m-name {
+  font-size: 28px;
+}
+
+.tpl-modern.doc-cover .m-letter {
+  padding-top: 2px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Template 3 — Minimalis                                              */
+/* ------------------------------------------------------------------ */
+
+.doc-page.tpl-minimalis {
+  display: flex;
+  flex-direction: column;
+  padding: 52px 62px 50px;
+  background: #fff;
+}
+
+.tpl-minimalis .mn-header {
+  margin-bottom: 22px;
+  padding-bottom: 18px;
+  border-bottom: 1.5px solid #242838;
+  text-align: center;
+}
+
+.tpl-minimalis .mn-name {
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  color: #171a26;
+  overflow-wrap: anywhere;
+}
+
+.tpl-minimalis .mn-role {
+  margin-top: 6px;
+  font-size: 10.4px;
+  font-weight: 700;
+  line-height: 1.45;
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.tpl-minimalis .mn-contact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 3px 0;
+  margin-top: 11px;
+  font-size: 10.4px;
+  line-height: 1.55;
+  color: #4e5566;
+}
+
+.tpl-minimalis .mn-contact span {
+  overflow-wrap: anywhere;
+}
+
+.tpl-minimalis .mn-contact span + span::before {
+  content: '·';
+  margin: 0 8px;
+  font-weight: 700;
+  color: #9aa0ad;
+}
+
+.tpl-minimalis .mn-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sec-gap);
+}
+
+.tpl-minimalis .mn-section-title {
+  margin-bottom: 11px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #e1e2e9;
+  font-size: 10.4px;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #1c2030;
+}
+
+.tpl-minimalis .mn-summary {
+  font-size: 12.1px;
+  line-height: var(--doc-leading);
+  color: #3c4252;
+  text-align: justify;
+}
+
+.tpl-minimalis .exp-period,
+.tpl-minimalis .edu-period,
+.tpl-minimalis .cert-year {
+  color: #4e5566;
+}
+
+.tpl-minimalis .exp-company {
+  color: #4b5263;
+}
+
+.tpl-minimalis .edu-item {
+  padding-left: 14px;
+  border-left: 1.5px solid #dde0e8;
+}
+
+.tpl-minimalis .exp-desc li::before {
+  width: 3.5px;
+  height: 3.5px;
+  background: #3a3f50;
+  opacity: 1;
+}
+
+.tpl-minimalis .mn-skills,
+.tpl-minimalis .mn-langs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 0;
+  font-size: 11.8px;
+  line-height: 1.65;
+  color: #363c4c;
+}
+
+.tpl-minimalis .mn-skills span + span::before,
+.tpl-minimalis .mn-langs span + span::before {
+  content: '·';
+  margin: 0 7px;
+  font-weight: 700;
+  color: #9aa0ad;
+}
+
+.tpl-minimalis.doc-cover .mn-header {
+  margin-bottom: 28px;
+}
+
+.tpl-minimalis .mn-letter {
+  padding-top: 2px;
+}
+
+.tpl-minimalis .letter-subject {
+  border-bottom-color: #e1e2e9;
+}
+
+.tpl-minimalis .letter-subject span {
+  color: #1b2030;
+}
+
+.tpl-minimalis .letter-sign-space {
+  height: 52px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Template 4 — Kreatif                                                */
+/* ------------------------------------------------------------------ */
+
+.doc-page.tpl-kreatif {
+  display: grid;
+  grid-template-columns: 266px minmax(0, 1fr);
+  align-items: stretch;
+  background: #fcfbf7;
+}
+
+.tpl-kreatif .k-aside {
+  min-width: 0;
+  padding: 38px 26px 40px;
+  border-right: 1px solid rgba(var(--accent-rgb), 0.12);
+  background: linear-gradient(180deg, rgba(var(--accent-rgb), 0.14) 0%, rgba(var(--accent-rgb), 0.065) 100%);
+}
+
+.tpl-kreatif .k-photo-wrap {
+  width: 150px;
+  height: 160px;
+  margin: 0 auto 28px;
+  overflow: hidden;
+  border: 5px solid #fff;
+  border-radius: 999px 999px 26px 26px;
+  background: rgba(var(--accent-rgb), 0.14);
+  box-shadow: 0 14px 26px -16px rgba(var(--accent-rgb), 0.6);
+}
+
+.tpl-kreatif .k-photo {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: rgba(var(--accent-rgb), 0.14);
+  object-fit: cover;
+}
+
+.tpl-kreatif .k-photo.doc-avatar-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent);
+  font-size: 38px;
+  font-weight: 800;
+}
+
+.tpl-kreatif .k-cover-head {
+  margin-bottom: 22px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid rgba(var(--accent-rgb), 0.18);
+  text-align: center;
+}
+
+.tpl-kreatif .k-side-name {
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.18;
+  letter-spacing: -0.025em;
+  color: #1b2030;
+  overflow-wrap: anywhere;
+}
+
+.tpl-kreatif .k-side-role {
+  margin-top: 6px;
+  font-size: 9.9px;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.tpl-kreatif .k-side-block {
+  margin-top: 23px;
+}
+
+.tpl-kreatif .k-cover-head + .k-side-block {
+  margin-top: 0;
+}
+
+.tpl-kreatif .k-side-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  font-size: 10.1px;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #1d2230;
+}
+
+.tpl-kreatif .k-side-title::before {
+  content: '';
+  flex: none;
+  width: 16px;
+  height: 2.5px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+
+.tpl-kreatif .k-contact {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tpl-kreatif .k-contact li {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  font-size: 10.6px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: #3a4052;
+  overflow-wrap: anywhere;
+}
+
+.tpl-kreatif .k-contact svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--accent);
+}
+
+.tpl-kreatif .k-skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tpl-kreatif .k-skills span {
+  display: inline-flex;
+  padding: 5px 9px;
+  border: 1px solid rgba(var(--accent-rgb), 0.16);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.72);
+  color: #2e3548;
+  font-size: 10.1px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.tpl-kreatif .k-langs {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tpl-kreatif .k-langs li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 10.7px;
+  line-height: 1.48;
+  color: #3a4052;
+}
+
+.tpl-kreatif .k-lang-name {
+  font-weight: 600;
+}
+
+.tpl-kreatif .k-lang-level {
+  flex: none;
+  font-size: 9.6px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.tpl-kreatif .k-main {
+  min-width: 0;
+  padding: 42px 38px 44px 36px;
+}
+
+.tpl-kreatif.doc-cover .k-main {
+  padding-top: 52px;
+}
+
+.tpl-kreatif .k-head {
+  margin-bottom: 26px;
+}
+
+.tpl-kreatif .k-name {
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.04em;
+  color: #181c2b;
+  overflow-wrap: anywhere;
+}
+
+.tpl-kreatif .k-role {
+  margin-top: 8px;
+  font-size: 12.2px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--accent);
+}
+
+.tpl-kreatif .k-rule {
+  width: 46px;
+  height: 4px;
+  margin-top: 16px;
+  border-radius: 99px;
+  background: var(--accent);
+}
+
+.tpl-kreatif .k-section + .k-section {
+  margin-top: var(--sec-gap);
+}
+
+.tpl-kreatif .k-section-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 13px;
+  font-size: 14.5px;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  color: #1b2030;
+}
+
+.tpl-kreatif .k-section-title::before {
+  content: '';
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin: 0 3px 0 2px;
+  border-radius: 2px;
+  background: var(--accent);
+  transform: rotate(45deg);
+}
+
+.tpl-kreatif .k-summary {
+  font-size: 12px;
+  line-height: var(--doc-leading);
+  color: #3c4252;
+}
+
+.tpl-kreatif .exp-role {
+  font-size: 13px;
+}
+
+.tpl-kreatif .exp-period {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgba(var(--accent-rgb), 0.1);
+  color: var(--accent);
+  font-size: 9.6px;
+  font-weight: 700;
+}
+
+.tpl-kreatif .exp-company {
+  color: #4b5264;
+}
+
+.tpl-kreatif .exp-item,
+.tpl-kreatif .edu-item,
+.tpl-kreatif .cert-item {
+  padding-left: 14px;
+  border-left: 1.5px solid rgba(var(--accent-rgb), 0.22);
+}
+
+.tpl-kreatif.doc-cover .letter-meta {
+  margin-bottom: 22px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Shared letter tweaks                                                */
+/* ------------------------------------------------------------------ */
+
+.doc-page .letter-greeting {
+  white-space: pre-line;
+}
+
+/* ------------------------------------------------------------------ */
+/* Template 5 — Generik (format surat resmi Indonesia)                 */
+/* ------------------------------------------------------------------ */
+
+.doc-page.tpl-generik {
+  --doc-font: 'Source Serif 4 Variable', 'Source Serif 4', 'Times New Roman', Georgia, serif;
+  background: #ffffff;
+  color: #111111;
+}
+
+.tpl-generik .g-cv {
+  padding: 52px 64px 48px;
+  color: #111111;
+}
+
+.tpl-generik .g-cv-head {
+  position: relative;
+  margin-bottom: 18px;
+  padding-top: 3px;
+  text-align: center;
+}
+
+.tpl-generik .g-cv-title {
+  padding: 0 112px;
+  font-size: 17.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  text-decoration-thickness: 1.4px;
+  color: #111111;
+}
+
+.tpl-generik .g-photo {
+  width: 86px;
+  height: 110px;
+  border-radius: 0;
+  background: #f0f0f0;
+  object-fit: cover;
+  object-position: top center;
+}
+
+.tpl-generik .g-photo-cv {
+  position: absolute;
+  top: 0;
+  right: 0;
+}
+
+.tpl-generik .g-block {
+  margin-top: 18px;
+}
+
+.tpl-generik .g-heading {
+  margin-bottom: 9px;
+  padding-bottom: 3px;
+  border-bottom: 1.5px solid #111111;
+  font-size: 12.6px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: 0.025em;
+  text-transform: uppercase;
+  color: #111111;
+}
+
+.tpl-generik .g-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tpl-generik .g-row {
+  display: grid;
+  grid-template-columns: 176px 12px minmax(0, 1fr);
+  align-items: start;
+  font-size: 11.7px;
+  line-height: 1.56;
+  color: #111111;
+}
+
+.tpl-generik .g-value {
+  overflow-wrap: anywhere;
+}
+
+.tpl-generik .g-paragraph {
+  font-size: 11.8px;
+  line-height: var(--doc-leading);
+  color: #111111;
+  text-align: justify;
+}
+
+.tpl-generik .g-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.tpl-generik .g-item {
+  font-size: 11.7px;
+  line-height: 1.56;
+  color: #111111;
+}
+
+.tpl-generik .g-line {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  gap: 0 4px;
+  align-items: baseline;
+}
+
+.tpl-generik .g-main {
+  overflow-wrap: anywhere;
+}
+
+.tpl-generik .g-period {
+  padding-left: 14px;
+  white-space: nowrap;
+}
+
+.tpl-generik .g-desc {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 3px 0 0 26px;
+}
+
+.tpl-generik .g-desc li {
+  position: relative;
+  padding-left: 13px;
+  font-size: 11.2px;
+  line-height: 1.5;
+  color: #222222;
+}
+
+.tpl-generik .g-desc li::before {
+  content: '•';
+  position: absolute;
+  left: 0;
+}
+
+.tpl-generik .g-item-note {
+  margin: 2px 0 0 26px;
+  font-size: 10.8px;
+  color: #333333;
+}
+
+.tpl-generik .g-cv-sign {
+  margin-top: 26px;
+  font-size: 11.6px;
+  line-height: 1.56;
+  color: #111111;
+}
+
+.tpl-generik .g-cv-sign-name {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  margin-top: 12px;
+  padding-right: 26px;
+  text-align: center;
+}
+
+.tpl-generik .g-cv-sign-name i {
+  display: block;
+  height: 44px;
+}
+
+.tpl-generik .g-cv-sign-name strong {
+  font-weight: 700;
+}
+
+.tpl-generik .g-letter {
+  padding: 56px 72px 54px;
+  font-size: 12.3px;
+  line-height: 1.64;
+  color: #111111;
+}
+
+.tpl-generik .g-letter-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 18px;
+}
+
+.tpl-generik .g-letter-recipient p {
+  font-size: 12.3px;
+  line-height: 1.56;
+}
+
+.tpl-generik .g-letter-side {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.tpl-generik .g-letter-date {
+  font-size: 12px;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.tpl-generik .g-letter-subject {
+  margin: 2px 0 16px;
+  font-size: 12.3px;
+  font-weight: 700;
+}
+
+.tpl-generik .g-letter-greeting {
+  margin-bottom: 14px;
+  font-size: 12.3px;
+  white-space: pre-line;
+}
+
+.tpl-generik .g-letter-body p {
+  margin-bottom: 11px;
+  font-size: 12.3px;
+  line-height: 1.68;
+  text-align: justify;
+}
+
+.tpl-generik .g-letter-body p:last-child {
+  margin-bottom: 0;
+}
+
+.tpl-generik .g-letter-sign {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  align-self: flex-end;
+  gap: 2px;
+  margin-top: 22px;
+  margin-left: auto;
+  padding-right: 10px;
+  width: max-content;
+  text-align: center;
+  font-size: 12.3px;
+}
+
+.tpl-generik .g-letter-sign .g-sign-space {
+  height: 46px;
+}
+
+.tpl-generik .g-letter-sign strong {
+  font-weight: 700;
+}
+
+.tpl-generik .g-placeholder {
+  font-style: italic;
+  color: #555555;
+}
+
+.tpl-generik.doc-cover .g-letter-body,
+.tpl-generik .g-letter-sign {
+  break-inside: avoid;
+}
+
+/* ------------------------------------------------------------------ */
+/* Template 6 — Eksekutif                                              */
+/* ------------------------------------------------------------------ */
+
+.doc-page.tpl-eksekutif {
+  padding: 56px 64px 54px;
+  background: #ffffff;
+}
+
+.tpl-eksekutif .e-header {
+  padding-bottom: 18px;
+  text-align: center;
+}
+
+.tpl-eksekutif .e-name {
+  font-size: 31px;
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #172033;
+  overflow-wrap: anywhere;
+}
+
+.tpl-eksekutif .e-role {
+  margin-top: 8px;
+  font-size: 10.8px;
+  font-weight: 700;
+  line-height: 1.45;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.tpl-eksekutif .e-contact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 3px 0;
+  margin-top: 12px;
+  font-size: 10.4px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: #4c5567;
+}
+
+.tpl-eksekutif .e-contact span {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.tpl-eksekutif .e-contact span + span::before {
+  content: '';
+  flex: none;
+  display: inline-block;
+  width: 3.5px;
+  height: 3.5px;
+  margin: 0 9px;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: 0.65;
+}
+
+.tpl-eksekutif .e-rule {
+  height: 4px;
+  margin-top: 16px;
+  border-top: 2px solid var(--accent);
+  border-bottom: 1px solid rgba(var(--accent-rgb), 0.32);
+}
+
+.tpl-eksekutif .e-section {
+  margin-top: 22px;
+}
+
+.tpl-eksekutif .e-section-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+  font-size: 11.4px;
+  font-weight: 800;
+  line-height: 1.4;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.tpl-eksekutif .e-section-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: rgba(var(--accent-rgb), 0.22);
+}
+
+.tpl-eksekutif .e-summary {
+  font-size: 12.1px;
+  line-height: var(--doc-leading);
+  color: #333a48;
+}
+
+.tpl-eksekutif .e-row {
+  display: grid;
+  grid-template-columns: 122px minmax(0, 1fr);
+  gap: 0 20px;
+  padding: 9px 0;
+  border-top: 1px solid rgba(23, 32, 51, 0.09);
+}
+
+.tpl-eksekutif .e-period {
+  padding-top: 2px;
+  font-size: 9.8px;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+}
+
+.tpl-eksekutif .e-item-title {
+  font-size: 13.4px;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: #172033;
+}
+
+.tpl-eksekutif .e-item-sub {
+  margin-top: 2px;
+  font-size: 11.2px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: #4a5264;
+}
+
+.tpl-eksekutif .e-item-desc {
+  margin-top: 5px;
+  font-size: 11.2px;
+  line-height: 1.55;
+  color: #3d4454;
+}
+
+.tpl-eksekutif .e-desc {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.tpl-eksekutif .e-desc li {
+  position: relative;
+  padding-left: 13px;
+  font-size: 11.4px;
+  line-height: 1.55;
+  color: #3a4152;
+}
+
+.tpl-eksekutif .e-desc li::before {
+  content: '';
+  position: absolute;
+  left: 1px;
+  top: 0.62em;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: 0.8;
+}
+
+.tpl-eksekutif .e-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 0 30px;
+}
+
+.tpl-eksekutif .e-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 0;
+  font-size: 11.4px;
+  line-height: 1.6;
+  color: #3a4152;
+}
+
+.tpl-eksekutif .e-tags span {
+  display: inline-flex;
+  align-items: center;
+}
+
+.tpl-eksekutif .e-tags span + span::before {
+  content: '·';
+  margin: 0 7px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.tpl-eksekutif .e-langs {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.tpl-eksekutif .e-langs li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 11.4px;
+  line-height: 1.5;
+  color: #3a4152;
+}
+
+.tpl-eksekutif .e-langs em {
+  flex: none;
+  font-style: normal;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+}
+
+.tpl-eksekutif .e-letter {
+  margin-top: 4px;
+}
+
+.tpl-eksekutif .e-letter .letter-meta {
+  margin-bottom: 20px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(23, 32, 51, 0.12);
+}
+
+.tpl-eksekutif .e-letter .letter-recipient {
+  font-size: 12px;
+}
+
+.tpl-eksekutif .e-letter .letter-subject span {
+  color: var(--accent);
+}
+
+.tpl-eksekutif .e-letter .letter-paragraphs p {
+  font-size: 12.2px;
+}
+
+.tpl-eksekutif .e-letter .letter-sign {
+  margin-top: 18px;
+}
+
+.tpl-eksekutif .e-row,
+.tpl-eksekutif .e-letter .letter-sign {
+  break-inside: avoid;
+}

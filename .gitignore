@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.tmp-test/
+.tmp-sample/
+*.log
+.DS_Store
+Thumbs.db
