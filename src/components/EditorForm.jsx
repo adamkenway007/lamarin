@@ -134,15 +134,21 @@ function TextAreaField({ label, value, onChange, hint, className = '', rows = 3,
 /* Photo upload                                                        */
 /* ------------------------------------------------------------------ */
 
-function PhotoField({ profile, updateProfile, notify }) {
+function PhotoField({ profile, updateProfile, notify, flushSave }) {
   const inputRef = useRef(null);
   const dragRef = useRef(null);
   const [busy, setBusy] = useState(false);
   const [adjustOpen, setAdjustOpen] = useState(false);
   const [draft, setDraft] = useState(() => normalizePhotoCrop(profile));
+  const draftRef = useRef(draft);
+
+  const setDraftNow = (next) => {
+    draftRef.current = next;
+    setDraft(next);
+  };
 
   const openAdjust = () => {
-    setDraft(normalizePhotoCrop(profile));
+    setDraftNow(normalizePhotoCrop(profile));
     setAdjustOpen(true);
   };
 
@@ -158,7 +164,7 @@ function PhotoField({ profile, updateProfile, notify }) {
     try {
       const dataUrl = await resizeImageFile(file);
       updateProfile({ photo: dataUrl, photoZoom: 1, photoRotate: 0, photoX: 0, photoY: 0 });
-      setDraft({ zoom: 1, rotate: 0, x: 0, y: 0 });
+      setDraftNow({ zoom: 1, rotate: 0, x: 0, y: 0 });
       setAdjustOpen(true);
       notify?.('Foto berhasil diunggah. Atur posisi lalu klik Simpan posisi.', 'success');
     } catch (error) {
@@ -170,26 +176,28 @@ function PhotoField({ profile, updateProfile, notify }) {
   };
 
   const updateDraft = (patch) => {
-    setDraft((previous) => {
-      const next = { ...previous, ...patch };
-      const metrics = photoCropMetrics({ photoZoom: next.zoom, photoRotate: next.rotate, photoX: next.x, photoY: next.y });
-      return { zoom: metrics.zoom, rotate: metrics.rotate, x: metrics.x, y: metrics.y };
-    });
+    const previous = draftRef.current;
+    const next = { ...previous, ...patch };
+    const metrics = photoCropMetrics({ photoZoom: next.zoom, photoRotate: next.rotate, photoX: next.x, photoY: next.y });
+    setDraftNow({ zoom: metrics.zoom, rotate: metrics.rotate, x: metrics.x, y: metrics.y });
   };
 
   const rotateBy = (delta) => {
-    const next = Math.min(180, Math.max(-180, draft.rotate + delta));
+    const next = Math.min(180, Math.max(-180, draftRef.current.rotate + delta));
     updateDraft({ rotate: next });
   };
 
   const resetDraft = () => {
-    setDraft({ zoom: 1, rotate: 0, x: 0, y: 0 });
+    setDraftNow({ zoom: 1, rotate: 0, x: 0, y: 0 });
   };
 
   const saveAdjust = () => {
-    updateProfile({ photoZoom: draft.zoom, photoRotate: draft.rotate, photoX: draft.x, photoY: draft.y });
+    const latest = draftRef.current;
+    updateProfile({ photoZoom: latest.zoom, photoRotate: latest.rotate, photoX: latest.x, photoY: latest.y });
+    // Write right away so a reload right after "Simpan posisi" keeps the new crop.
+    window.setTimeout(() => flushSave?.(), 0);
     closeAdjust();
-    notify?.('Posisi foto disimpan.', 'success');
+    notify?.('Posisi foto disimpan dan diterapkan ke pratinjau.', 'success');
   };
 
   const onDragStart = (event) => {
@@ -201,8 +209,8 @@ function PhotoField({ profile, updateProfile, notify }) {
       pointerId: event.pointerId,
       startX: event.clientX,
       startY: event.clientY,
-      originX: draft.x,
-      originY: draft.y,
+      originX: draftRef.current.x,
+      originY: draftRef.current.y,
       width: rect.width || 1,
       height: rect.height || 1,
     };
@@ -214,18 +222,19 @@ function PhotoField({ profile, updateProfile, notify }) {
     if (!drag || drag.pointerId !== event.pointerId) return;
     const dx = ((event.clientX - drag.startX) / drag.width) * 100;
     const dy = ((event.clientY - drag.startY) / drag.height) * 100;
+    const base = draftRef.current;
     // At 1x the photo already fills the frame, so there is no room to pan.
     // Give a little overflow automatically as soon as the user starts dragging.
-    const current = photoCropMetrics({ photoZoom: draft.zoom, photoRotate: draft.rotate });
+    const current = photoCropMetrics({ photoZoom: base.zoom, photoRotate: base.rotate });
     const moved = Math.abs(event.clientX - drag.startX) > 1.5 || Math.abs(event.clientY - drag.startY) > 1.5;
-    const zoom = current.maxOffset < 1 && moved ? 1.35 : draft.zoom;
+    const zoom = current.maxOffset < 1 && moved ? 1.35 : base.zoom;
     const metrics = photoCropMetrics({
       photoZoom: zoom,
-      photoRotate: draft.rotate,
+      photoRotate: base.rotate,
       photoX: drag.originX + dx,
       photoY: drag.originY + dy,
     });
-    setDraft((previous) => ({ ...previous, zoom, x: metrics.x, y: metrics.y }));
+    setDraftNow({ zoom, rotate: base.rotate, x: metrics.x, y: metrics.y });
   };
 
   const onDragEnd = (event) => {
@@ -386,10 +395,10 @@ function PhotoField({ profile, updateProfile, notify }) {
 /* Personal fields (shared by CV and cover letter)                     */
 /* ------------------------------------------------------------------ */
 
-function PersonalFields({ profile, updateProfile, notify, compact = false }) {
+function PersonalFields({ profile, updateProfile, notify, flushSave, compact = false }) {
   return (
     <>
-      <PhotoField profile={profile} updateProfile={updateProfile} notify={notify} />
+      <PhotoField profile={profile} updateProfile={updateProfile} notify={notify} flushSave={flushSave} />
       <div className="field-grid">
         <TextField
           className="span-2"
@@ -636,7 +645,7 @@ function countText(count, noun) {
 /* Main editor form                                                    */
 /* ------------------------------------------------------------------ */
 
-export default function EditorForm({ data, setData, docType, notify, onSwitchDoc }) {
+export default function EditorForm({ data, setData, docType, notify, onSwitchDoc, flushSave }) {
   const isCover = docType === 'cover';
   const [openSections, setOpenSections] = useState(
     () => new Set(isCover ? ['recipient', 'content'] : ['personal'])
@@ -817,7 +826,7 @@ export default function EditorForm({ data, setData, docType, notify, onSwitchDoc
             open={openSections.has('personal')}
             onToggle={toggleSection}
           >
-            <PersonalFields profile={profile} updateProfile={updateProfile} notify={notify} />
+            <PersonalFields profile={profile} updateProfile={updateProfile} notify={notify} flushSave={flushSave} />
           </AccordionSection>
 
           {/* ---------------------------- Summary ----------------------------- */}

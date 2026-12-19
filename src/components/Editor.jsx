@@ -44,6 +44,17 @@ export default function Editor({ data, setData, docType, onSwitchDoc, onGoHome }
   const fileInputRef = useRef(null);
   const printRef = useRef(null);
   const firstSave = useRef(true);
+  const dataRef = useRef(data);
+  dataRef.current = data;
+
+  const flushSave = useCallback(() => {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(dataRef.current));
+      setSaveState('saved');
+    } catch {
+      setSaveState('error');
+    }
+  }, []);
 
   /* Auto-save to local storage */
   useEffect(() => {
@@ -52,16 +63,31 @@ export default function Editor({ data, setData, docType, onSwitchDoc, onGoHome }
       return undefined;
     }
     setSaveState('saving');
-    const timer = window.setTimeout(() => {
-      try {
-        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-        setSaveState('saved');
-      } catch {
-        setSaveState('error');
-      }
-    }, 350);
+    const timer = window.setTimeout(flushSave, 350);
     return () => window.clearTimeout(timer);
-  }, [data]);
+  }, [data, flushSave]);
+
+  /* Never lose pending changes when the tab is closed or reloaded */
+  useEffect(() => {
+    const handleFlush = () => {
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(dataRef.current));
+      } catch {
+        /* ignore storage errors on unload */
+      }
+    };
+    const handleVisibility = () => {
+      if (document.visibilityState === 'hidden') handleFlush();
+    };
+    window.addEventListener('pagehide', handleFlush);
+    window.addEventListener('beforeunload', handleFlush);
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => {
+      window.removeEventListener('pagehide', handleFlush);
+      window.removeEventListener('beforeunload', handleFlush);
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
+  }, []);
 
   /* Tab title doubles as the suggested PDF filename */
   useEffect(() => {
@@ -440,7 +466,14 @@ export default function Editor({ data, setData, docType, onSwitchDoc, onGoHome }
 
       <main className="editor-main" data-view={mobileView}>
         <section className="form-pane" aria-label="Formulir dokumen">
-          <EditorForm data={data} setData={setData} docType={docType} notify={notify} onSwitchDoc={onSwitchDoc} />
+          <EditorForm
+            data={data}
+            setData={setData}
+            docType={docType}
+            notify={notify}
+            onSwitchDoc={onSwitchDoc}
+            flushSave={flushSave}
+          />
         </section>
         <Preview data={data} docType={docType} updateSettings={updateSettings} />
       </main>
