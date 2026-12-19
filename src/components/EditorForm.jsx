@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   ChevronDown,
   Plus,
@@ -20,6 +21,10 @@ import {
   PenLine,
   Wand2,
   Mail,
+  SlidersHorizontal,
+  RotateCw,
+  RotateCcw,
+  ZoomIn,
 } from 'lucide-react';
 import {
   eduTitle,
@@ -29,8 +34,9 @@ import {
   resizeImageFile,
   splitParagraphs,
 } from '../lib/helpers';
-import { createNewItem } from '../data/sample';
-import { generateCoverDraft } from '../lib/letter';
+import { createNewItem, CLOSING_ALIGNS } from '../data/sample';
+import { DRAFT_VERSIONS, generateCoverDraft } from '../lib/letter';
+import { normalizePhotoCrop, photoCropMetrics, photoTransformStyle } from '../lib/photoCrop';
 import ImportPanel from './ImportPanel';
 
 const LIST_KEY = {
@@ -130,7 +136,20 @@ function TextAreaField({ label, value, onChange, hint, className = '', rows = 3,
 
 function PhotoField({ profile, updateProfile, notify }) {
   const inputRef = useRef(null);
+  const dragRef = useRef(null);
   const [busy, setBusy] = useState(false);
+  const [adjustOpen, setAdjustOpen] = useState(false);
+  const [draft, setDraft] = useState(() => normalizePhotoCrop(profile));
+
+  const openAdjust = () => {
+    setDraft(normalizePhotoCrop(profile));
+    setAdjustOpen(true);
+  };
+
+  const closeAdjust = () => {
+    setAdjustOpen(false);
+    dragRef.current = null;
+  };
 
   const handleFile = async (event) => {
     const file = event.target.files?.[0];
@@ -138,8 +157,10 @@ function PhotoField({ profile, updateProfile, notify }) {
     setBusy(true);
     try {
       const dataUrl = await resizeImageFile(file);
-      updateProfile({ photo: dataUrl });
-      notify?.('Foto berhasil diunggah.', 'success');
+      updateProfile({ photo: dataUrl, photoZoom: 1, photoRotate: 0, photoX: 0, photoY: 0 });
+      setDraft({ zoom: 1, rotate: 0, x: 0, y: 0 });
+      setAdjustOpen(true);
+      notify?.('Foto berhasil diunggah. Atur posisi lalu klik Simpan posisi.', 'success');
     } catch (error) {
       notify?.(error?.message || 'Foto gagal diunggah. Coba file lain.', 'error');
     } finally {
@@ -148,11 +169,76 @@ function PhotoField({ profile, updateProfile, notify }) {
     }
   };
 
+  const updateDraft = (patch) => {
+    setDraft((previous) => {
+      const next = { ...previous, ...patch };
+      const metrics = photoCropMetrics({ photoZoom: next.zoom, photoRotate: next.rotate, photoX: next.x, photoY: next.y });
+      return { zoom: metrics.zoom, rotate: metrics.rotate, x: metrics.x, y: metrics.y };
+    });
+  };
+
+  const rotateBy = (delta) => {
+    const next = Math.min(180, Math.max(-180, draft.rotate + delta));
+    updateDraft({ rotate: next });
+  };
+
+  const resetDraft = () => {
+    setDraft({ zoom: 1, rotate: 0, x: 0, y: 0 });
+  };
+
+  const saveAdjust = () => {
+    updateProfile({ photoZoom: draft.zoom, photoRotate: draft.rotate, photoX: draft.x, photoY: draft.y });
+    closeAdjust();
+    notify?.('Posisi foto disimpan.', 'success');
+  };
+
+  const onDragStart = (event) => {
+    if (!profile.photo) return;
+    event.preventDefault();
+    const frame = event.currentTarget;
+    const rect = frame.getBoundingClientRect();
+    dragRef.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      originX: draft.x,
+      originY: draft.y,
+      width: rect.width || 1,
+      height: rect.height || 1,
+    };
+    frame.setPointerCapture?.(event.pointerId);
+  };
+
+  const onDragMove = (event) => {
+    const drag = dragRef.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    const dx = ((event.clientX - drag.startX) / drag.width) * 100;
+    const dy = ((event.clientY - drag.startY) / drag.height) * 100;
+    const metrics = photoCropMetrics({
+      photoZoom: draft.zoom,
+      photoRotate: draft.rotate,
+      photoX: drag.originX + dx,
+      photoY: drag.originY + dy,
+    });
+    setDraft((previous) => ({ ...previous, x: metrics.x, y: metrics.y }));
+  };
+
+  const onDragEnd = (event) => {
+    if (dragRef.current?.pointerId === event.pointerId) dragRef.current = null;
+  };
+
+  const modalStyle = photoTransformStyle({
+    photoZoom: draft.zoom,
+    photoRotate: draft.rotate,
+    photoX: draft.x,
+    photoY: draft.y,
+  });
+
   return (
     <div className="photo-field">
       <div className="photo-preview">
         {profile.photo ? (
-          <img src={profile.photo} alt="Foto profil" />
+          <img src={profile.photo} alt="Foto profil" style={photoTransformStyle(profile)} />
         ) : (
           <span aria-hidden="true">{initials(profile.fullName) || <UserRound size={24} />}</span>
         )}
@@ -161,14 +247,19 @@ function PhotoField({ profile, updateProfile, notify }) {
         <strong>
           Foto profil <em>opsional</em>
         </strong>
-        <p>JPG atau PNG, maks. 5 MB. Tampil di template Profesional, Modern, Kreatif, dan Generik.</p>
+        <p>JPG atau PNG, maks. 5 MB. Tampil di template Profesional, Modern, Kreatif, Generik, Klasik, dan Karir.</p>
         <div className="photo-actions">
           <button type="button" className="btn btn-soft btn-sm" onClick={() => inputRef.current?.click()} disabled={busy}>
             <Camera size={14} aria-hidden="true" />
             {busy ? 'Memproses...' : profile.photo ? 'Ganti foto' : 'Unggah foto'}
           </button>
           {profile.photo && (
-            <button type="button" className="btn btn-ghost btn-sm" onClick={() => updateProfile({ photo: '' })}>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={openAdjust}>
+              <SlidersHorizontal size={14} aria-hidden="true" /> Atur posisi
+            </button>
+          )}
+          {profile.photo && (
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => updateProfile({ photo: '', photoZoom: 1, photoRotate: 0, photoX: 0, photoY: 0 })}>
               Hapus
             </button>
           )}
@@ -183,6 +274,105 @@ function PhotoField({ profile, updateProfile, notify }) {
         aria-hidden="true"
         onChange={handleFile}
       />
+
+      {adjustOpen &&
+        profile.photo &&
+        createPortal(
+          <div
+            className="photo-modal-backdrop"
+            role="presentation"
+            onMouseDown={(event) => {
+              if (event.target === event.currentTarget) closeAdjust();
+            }}
+          >
+            <div className="photo-modal" role="dialog" aria-modal="true" aria-labelledby="photo-modal-title">
+              <div className="photo-modal-head">
+                <div>
+                  <h3 id="photo-modal-title">Atur posisi foto</h3>
+                  <p>Seret foto untuk menggeser posisi. Atur putar dan perbesar sesuai keinginan.</p>
+                </div>
+                <button type="button" className="photo-modal-close" onClick={closeAdjust} aria-label="Tutup pengaturan foto">
+                  <X size={18} aria-hidden="true" />
+                </button>
+              </div>
+
+              <div className="photo-modal-body">
+                <div
+                  className="photo-adjust-frame"
+                  onPointerDown={onDragStart}
+                  onPointerMove={onDragMove}
+                  onPointerUp={onDragEnd}
+                  onPointerCancel={onDragEnd}
+                  title="Seret untuk menggeser foto"
+                >
+                  <img className="photo-adjust-img" src={profile.photo} alt="Pratinjau posisi foto" style={modalStyle} draggable="false" />
+                  <span className="photo-adjust-grid" aria-hidden="true" />
+                </div>
+
+                <div className="photo-adjust-controls">
+                  <label className="photo-slider">
+                    <span className="photo-slider-label">
+                      <span>
+                        <RotateCw size={14} aria-hidden="true" /> Putar
+                      </span>
+                      <em>{Math.round(draft.rotate)}°</em>
+                    </span>
+                    <input
+                      type="range"
+                      min="-180"
+                      max="180"
+                      step="5"
+                      value={draft.rotate}
+                      onChange={(event) => updateDraft({ rotate: Number(event.target.value) })}
+                      aria-label="Putar foto"
+                    />
+                  </label>
+
+                  <label className="photo-slider">
+                    <span className="photo-slider-label">
+                      <span>
+                        <ZoomIn size={14} aria-hidden="true" /> Perbesar
+                      </span>
+                      <em>{draft.zoom.toFixed(2)}×</em>
+                    </span>
+                    <input
+                      type="range"
+                      min="1"
+                      max="3"
+                      step="0.05"
+                      value={draft.zoom}
+                      onChange={(event) => updateDraft({ zoom: Number(event.target.value) })}
+                      aria-label="Perbesar foto"
+                    />
+                  </label>
+
+                  <div className="photo-adjust-quick">
+                    <button type="button" className="btn btn-ghost btn-sm" onClick={() => rotateBy(-90)}>
+                      <RotateCcw size={14} aria-hidden="true" /> Kiri 90°
+                    </button>
+                    <button type="button" className="btn btn-ghost btn-sm" onClick={() => rotateBy(90)}>
+                      <RotateCw size={14} aria-hidden="true" /> Kanan 90°
+                    </button>
+                    <button type="button" className="btn btn-ghost btn-sm" onClick={resetDraft}>
+                      Reset
+                    </button>
+                  </div>
+                  <p className="photo-adjust-hint">Perbesar dulu jika ingin menggeser foto lebih leluasa.</p>
+                </div>
+              </div>
+
+              <div className="photo-modal-foot">
+                <button type="button" className="btn btn-ghost btn-sm" onClick={closeAdjust}>
+                  Batal
+                </button>
+                <button type="button" className="btn btn-primary btn-sm" onClick={saveAdjust}>
+                  Simpan posisi
+                </button>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
     </div>
   );
 }
@@ -448,6 +638,7 @@ export default function EditorForm({ data, setData, docType, notify, onSwitchDoc
   );
   const [editing, setEditing] = useState(null);
   const [skillInput, setSkillInput] = useState('');
+  const [draftVersion, setDraftVersion] = useState('formal');
 
   useEffect(() => {
     setOpenSections(new Set(docType === 'cover' ? ['recipient', 'content'] : ['personal']));
@@ -457,6 +648,11 @@ export default function EditorForm({ data, setData, docType, notify, onSwitchDoc
 
   const profile = data.profile;
   const cover = data.cover;
+  const settings = data.settings;
+
+  const updateSettings = (patch) => {
+    setData((previous) => ({ ...previous, settings: { ...previous.settings, ...patch } }));
+  };
 
   const toggleSection = (id) => {
     setOpenSections((previous) => {
@@ -534,7 +730,8 @@ export default function EditorForm({ data, setData, docType, notify, onSwitchDoc
   };
 
   const handleDraft = () => {
-    const draft = generateCoverDraft(data);
+    const draft = generateCoverDraft(data, draftVersion);
+    const versionName = DRAFT_VERSIONS.find((item) => item.id === draftVersion)?.name || 'Formal';
     const previousCover = {
       body: cover.body,
       subject: cover.subject,
@@ -542,7 +739,7 @@ export default function EditorForm({ data, setData, docType, notify, onSwitchDoc
       closing: cover.closing,
     };
     setData((previous) => ({ ...previous, cover: { ...previous.cover, ...draft } }));
-    notify?.('Draf surat berhasil disusun. Silakan sesuaikan dengan gayamu.', 'success', {
+    notify?.(`Draf surat versi ${versionName} berhasil disusun. Silakan sesuaikan dengan gayamu.`, 'success', {
       actionLabel: 'Urungkan',
       onAction: () => setData((previous) => ({ ...previous, cover: { ...previous.cover, ...previousCover } })),
     });
@@ -1100,6 +1297,19 @@ export default function EditorForm({ data, setData, docType, notify, onSwitchDoc
                 {cover.body.trim() ? 'Susun ulang' : 'Susun draf'}
               </button>
             </div>
+            <div className="draft-options">
+              <label className="draft-version-field">
+                <span className="field-label">Versi draf</span>
+                <select className="input select" value={draftVersion} onChange={(event) => setDraftVersion(event.target.value)}>
+                  {DRAFT_VERSIONS.map((version) => (
+                    <option key={version.id} value={version.id}>
+                      {version.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <p className="draft-version-desc">{DRAFT_VERSIONS.find((version) => version.id === draftVersion)?.desc}</p>
+            </div>
 
             <div className="field-grid">
               <TextField
@@ -1149,6 +1359,26 @@ export default function EditorForm({ data, setData, docType, notify, onSwitchDoc
                 placeholder="Hormat saya,"
                 maxLength={40}
               />
+              <div className="field span-2">
+                <span className="field-label">Posisi salam penutup &amp; tanda tangan</span>
+                <div className="segmented" role="group" aria-label="Posisi salam penutup dan tanda tangan">
+                  {CLOSING_ALIGNS.map((align) => {
+                    const active = (settings.closingAlign || 'right') === align.id;
+                    return (
+                      <button
+                        type="button"
+                        key={align.id}
+                        className={`segmented-btn${active ? ' is-active' : ''}`}
+                        aria-pressed={active}
+                        onClick={() => updateSettings({ closingAlign: align.id })}
+                      >
+                        {align.name}
+                      </button>
+                    );
+                  })}
+                </div>
+                <span className="field-hint">Mengatur posisi teks “Hormat saya” dan nama tanda tangan, termasuk di CV template Generik dan Klasik.</span>
+              </div>
             </div>
           </AccordionSection>
 

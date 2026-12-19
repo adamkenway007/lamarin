@@ -24,7 +24,14 @@ export function mergeImportedData(current, imported) {
     next.certifications = imported.certifications || [];
     if (name) next.cvTitle = `CV ${name}`.slice(0, 60);
   } else {
-    next.profile = { ...current.profile, ...nonEmptyFields(imported.profile) };
+    const incoming = nonEmptyFields(imported.profile);
+    if (!incoming.photo) {
+      delete incoming.photoZoom;
+      delete incoming.photoRotate;
+      delete incoming.photoX;
+      delete incoming.photoY;
+    }
+    next.profile = { ...current.profile, ...incoming };
   }
 
   if (imported.hasCover) {

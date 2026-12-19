@@ -70,6 +70,25 @@ export const TEMPLATES = [
     font: 'serif',
     badge: '',
   },
+  {
+    id: 'klasik',
+    name: 'Klasik',
+    tagline: 'Gaya surat resmi klasik dengan emblem inisial, garis ganda, dan serif hangat. Cocok untuk instansi, sekolah, dan perusahaan formal.',
+    swatch: 'linear-gradient(180deg, #ffffff 0 26%, #7A5C2E 26% 31%, #ffffff 31% 100%)',
+    accent: '#7A5C2E',
+    short: 'Klasik serif, emblem & garis ganda',
+    font: 'serif',
+    badge: 'Formal',
+  },
+  {
+    id: 'karir',
+    name: 'Karir',
+    tagline: 'Satu kolom tegas dengan bilah aksen samping dan nama besar. Cocok untuk profesional, teknisi, dan posisi lapangan.',
+    swatch: 'linear-gradient(100deg, #0F3D3E 0 6%, #ffffff 6% 100%)',
+    accent: '#0F3D3E',
+    short: 'Bilah samping, nama besar',
+    badge: '',
+  },
 ];
 
 export const FONTS = [
@@ -84,11 +103,40 @@ export const DENSITIES = [
   { id: 'lega', name: 'Lega', desc: 'Lebih lapang, untuk isi singkat' },
 ];
 
+export const CLOSING_ALIGNS = [
+  { id: 'left', name: 'Kiri' },
+  { id: 'center', name: 'Tengah' },
+  { id: 'right', name: 'Kanan' },
+];
+
+export const SECTION_FONTS = [
+  { id: 'inherit', name: 'Ikuti dokumen' },
+  { id: 'jakarta', name: 'Plus Jakarta Sans' },
+  { id: 'inter', name: 'Inter' },
+  { id: 'serif', name: 'Source Serif 4' },
+  { id: 'arial', name: 'Arial' },
+  { id: 'times', name: 'Times New Roman' },
+];
+
+export const TYPO_SECTIONS = [
+  { key: 'name', label: 'Nama' },
+  { key: 'heading', label: 'Judul & subjudul' },
+  { key: 'body', label: 'Isi CV' },
+  { key: 'letter', label: 'Isi surat lamaran' },
+  { key: 'signature', label: 'Salam penutup & tanda tangan' },
+];
+
+export const DEFAULT_TYPOGRAPHY = Object.fromEntries(
+  TYPO_SECTIONS.map(({ key }) => [key, { font: 'inherit', size: '' }])
+);
+
 export const DEFAULT_SETTINGS = {
   template: 'profesional',
   accent: '#1E3A5F',
   font: 'jakarta',
   density: 'normal',
+  closingAlign: 'right',
+  typography: { ...DEFAULT_TYPOGRAPHY },
 };
 
 export function getTemplate(id) {
@@ -148,6 +196,10 @@ export function createEmptyData() {
       postalCode: '',
       linkedin: '',
       photo: '',
+      photoZoom: 1,
+      photoRotate: 0,
+      photoX: 0,
+      photoY: 0,
     },
     summary: '',
     education: [],
@@ -308,14 +360,35 @@ export function normalizeData(raw) {
   const rawProfile = raw.profile && typeof raw.profile === 'object' ? raw.profile : {};
   const rawCover = raw.cover && typeof raw.cover === 'object' ? raw.cover : {};
   const rawSettings = raw.settings && typeof raw.settings === 'object' ? raw.settings : {};
-  const settings = { ...base.settings, ...rawSettings };
+  const settings = { ...base.settings, ...rawSettings, typography: base.settings.typography };
 
   if (!TEMPLATES.some((t) => t.id === settings.template)) settings.template = base.settings.template;
   if (!FONTS.some((f) => f.id === settings.font)) settings.font = base.settings.font;
   if (!DENSITIES.some((d) => d.id === settings.density)) settings.density = base.settings.density;
+  if (!CLOSING_ALIGNS.some((a) => a.id === settings.closingAlign)) settings.closingAlign = base.settings.closingAlign;
   if (!ACCENTS.some((a) => a.hex.toLowerCase() === String(settings.accent).toLowerCase())) {
     settings.accent = getTemplate(settings.template).accent;
   }
+
+  const rawTypo = rawSettings.typography && typeof rawSettings.typography === 'object' ? rawSettings.typography : {};
+  const typography = {};
+  TYPO_SECTIONS.forEach(({ key }) => {
+    const item = rawTypo[key] && typeof rawTypo[key] === 'object' ? rawTypo[key] : {};
+    const font = SECTION_FONTS.some((f) => f.id === item.font) ? item.font : 'inherit';
+    const numeric = Number(item.size);
+    const size = Number.isFinite(numeric) && numeric >= 6 && numeric <= 40 ? Math.round(numeric * 10) / 10 : '';
+    typography[key] = { font, size };
+  });
+  settings.typography = typography;
+
+  const photoZoom = Number(rawProfile.photoZoom);
+  const photoRotate = Number(rawProfile.photoRotate);
+  const photoX = Number(rawProfile.photoX);
+  const photoY = Number(rawProfile.photoY);
+  rawProfile.photoZoom = Number.isFinite(photoZoom) ? Math.min(3, Math.max(1, photoZoom)) : 1;
+  rawProfile.photoRotate = Number.isFinite(photoRotate) ? Math.min(180, Math.max(-180, photoRotate)) : 0;
+  rawProfile.photoX = Number.isFinite(photoX) ? Math.min(80, Math.max(-80, photoX)) : 0;
+  rawProfile.photoY = Number.isFinite(photoY) ? Math.min(80, Math.max(-80, photoY)) : 0;
 
   return {
     ...base,

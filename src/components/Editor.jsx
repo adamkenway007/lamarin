@@ -40,6 +40,7 @@ export default function Editor({ data, setData, docType, onSwitchDoc, onGoHome }
   const [toasts, setToasts] = useState([]);
   const [confirm, setConfirm] = useState(null);
   const [exporting, setExporting] = useState(null);
+  const [portalMode, setPortalMode] = useState('single');
   const fileInputRef = useRef(null);
   const printRef = useRef(null);
   const firstSave = useRef(true);
@@ -90,13 +91,20 @@ export default function Editor({ data, setData, docType, onSwitchDoc, onGoHome }
     setData((previous) => ({ ...previous, [titleKey]: value }));
   };
 
-  const handleDownloadPdf = async () => {
+  const combinedTitle =
+    [data.coverTitle?.trim(), data.cvTitle?.trim()].filter(Boolean).join(' + ') || 'Paket Lamaran';
+
+  const handleDownloadPdf = async (both = false) => {
     if (exporting) return;
-    setExporting('pdf');
-    notify('Menyiapkan file PDF...', 'info');
+    setExporting(both ? 'pdf-both' : 'pdf');
+    notify(both ? 'Menyiapkan PDF 2 halaman...' : 'Menyiapkan file PDF...', 'info');
     try {
+      if (both) {
+        setPortalMode('both');
+        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      }
       const { downloadPdfFromPortal } = await import('../lib/exportPdf');
-      const result = await downloadPdfFromPortal(printRef.current, title.trim() || fallbackTitle);
+      const result = await downloadPdfFromPortal(printRef.current, both ? combinedTitle : title.trim() || fallbackTitle);
       notify(
         result.pages > 1 ? `PDF ${result.pages} halaman berhasil diunduh.` : 'PDF berhasil diunduh.',
         'success'
@@ -105,17 +113,18 @@ export default function Editor({ data, setData, docType, onSwitchDoc, onGoHome }
       console.error('PDF export failed', error);
       notify(error?.message || 'PDF gagal dibuat. Coba lagi ya.', 'error');
     } finally {
+      setPortalMode('single');
       setExporting(null);
     }
   };
 
-  const handleDownloadDocx = async () => {
+  const handleDownloadDocx = async (both = false) => {
     if (exporting) return;
-    setExporting('docx');
-    notify('Menyiapkan file DOCX...', 'info');
+    setExporting(both ? 'docx-both' : 'docx');
+    notify(both ? 'Menyiapkan DOCX 2 halaman...' : 'Menyiapkan file DOCX...', 'info');
     try {
       const { downloadDocx } = await import('../lib/exportDocx');
-      await downloadDocx(data, docType, title.trim() || fallbackTitle);
+      await downloadDocx(data, both ? 'both' : docType, both ? combinedTitle : title.trim() || fallbackTitle);
       notify('DOCX berhasil diunduh. Bisa diedit di Word, WPS, atau Google Docs.', 'success');
     } catch (error) {
       console.error('DOCX export failed', error);
@@ -297,6 +306,44 @@ export default function Editor({ data, setData, docType, onSwitchDoc, onGoHome }
                     <small>Bisa diedit di Word, WPS, atau Google Docs.</small>
                   </span>
                 </button>
+                <span className="menu-separator" role="separator" />
+                <p className="menu-section-label">Paket 2 halaman (surat lamaran + CV)</p>
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="menu-item"
+                  disabled={exporting === 'pdf-both'}
+                  onClick={() => {
+                    close();
+                    handleDownloadPdf(true);
+                  }}
+                >
+                  <span className="menu-item-icon">
+                    <FileDown size={17} aria-hidden="true" />
+                  </span>
+                  <span className="menu-item-text">
+                    <strong>Unduh PDF (Surat + CV)</strong>
+                    <small>Dua halaman dalam satu file: surat lamaran lalu CV.</small>
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="menu-item"
+                  disabled={exporting === 'docx-both'}
+                  onClick={() => {
+                    close();
+                    handleDownloadDocx(true);
+                  }}
+                >
+                  <span className="menu-item-icon">
+                    <FileText size={17} aria-hidden="true" />
+                  </span>
+                  <span className="menu-item-text">
+                    <strong>Unduh DOCX (Surat + CV)</strong>
+                    <small>Dua halaman dalam satu file Word, siap diedit.</small>
+                  </span>
+                </button>
                 <button
                   type="button"
                   role="menuitem"
@@ -421,8 +468,15 @@ export default function Editor({ data, setData, docType, onSwitchDoc, onGoHome }
       />
 
       {createPortal(
-        <div className="print-portal" aria-hidden="true" ref={printRef}>
-          <DocPage data={data} docType={docType} />
+        <div className={`print-portal${portalMode === 'both' ? ' is-both' : ''}`} aria-hidden="true" ref={printRef}>
+          {portalMode === 'both' ? (
+            <>
+              <DocPage data={data} docType="cover" />
+              <DocPage data={data} docType="cv" />
+            </>
+          ) : (
+            <DocPage data={data} docType={docType} />
+          )}
         </div>,
         document.body
       )}

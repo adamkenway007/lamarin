@@ -7,9 +7,10 @@ import {
   Plus,
   Check,
   Eye,
+  Type,
 } from 'lucide-react';
 import DocPage from './Documents';
-import { ACCENTS, TEMPLATES, FONTS, DENSITIES, getTemplate } from '../data/sample';
+import { ACCENTS, TEMPLATES, FONTS, DENSITIES, TYPO_SECTIONS, SECTION_FONTS, getTemplate } from '../data/sample';
 import { clamp } from '../lib/helpers';
 import { Dropdown } from './ui';
 
@@ -68,6 +69,16 @@ export default function Preview({ data, docType, updateSettings }) {
   };
 
   const fontLabel = activeFont.short;
+
+  const updateTypography = (key, patch) => {
+    const current = settings.typography || {};
+    const item = { font: 'inherit', size: '', ...(current[key] || {}), ...patch };
+    updateSettings({ typography: { ...current, [key]: item } });
+  };
+
+  const resetTypography = () => {
+    updateSettings({ typography: Object.fromEntries(TYPO_SECTIONS.map(({ key }) => [key, { font: 'inherit', size: '' }])) });
+  };
 
   return (
     <section className="preview-pane" aria-label="Pratinjau dokumen">
@@ -165,6 +176,72 @@ export default function Preview({ data, docType, updateSettings }) {
                     </button>
                   );
                 })}
+              </>
+            )}
+          </Dropdown>
+
+          <Dropdown
+            direction="up"
+            panelClass="dd-toolbar dd-typo-menu"
+            trigger={(props) => (
+              <button type="button" className="tool-btn" {...props} aria-label="Font dan ukuran per bagian">
+                <Type size={15} aria-hidden="true" />
+                <span className="tool-btn-label tool-btn-secondary">Teks</span>
+                <ChevronDown size={13} className="tool-chev" aria-hidden="true" />
+              </button>
+            )}
+          >
+            {() => (
+              <>
+                <p className="dd-title">Font &amp; ukuran per bagian</p>
+                <p className="dd-hint">Pilih font dan ukuran untuk tiap bagian. Kosongkan ukuran untuk memakai bawaan template.</p>
+                <div className="typo-list">
+                  {TYPO_SECTIONS.map(({ key, label }) => {
+                    const item = (settings.typography || {})[key] || { font: 'inherit', size: '' };
+                    return (
+                      <div className="typo-row" key={key}>
+                        <span className="typo-row-label">{label}</span>
+                        <div className="typo-row-controls">
+                          <select
+                            className="typo-select"
+                            value={item.font || 'inherit'}
+                            onChange={(event) => updateTypography(key, { font: event.target.value })}
+                            aria-label={`Font ${label}`}
+                          >
+                            {SECTION_FONTS.map((font) => (
+                              <option key={font.id} value={font.id}>
+                                {font.name}
+                              </option>
+                            ))}
+                          </select>
+                          <input
+                            className="typo-size"
+                            type="number"
+                            min="6"
+                            max="40"
+                            step="0.5"
+                            placeholder="Auto"
+                            value={item.size ?? ''}
+                            onChange={(event) => {
+                              const raw = event.target.value;
+                              if (raw === '') {
+                                updateTypography(key, { size: '' });
+                                return;
+                              }
+                              const next = Number(raw);
+                              if (Number.isFinite(next)) updateTypography(key, { size: Math.round(next * 10) / 10 });
+                            }}
+                            aria-label={`Ukuran ${label} dalam pt`}
+                          />
+                          <span className="typo-unit">pt</span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+                <button type="button" className="typo-reset" onClick={resetTypography}>
+                  Reset semua ke bawaan
+                </button>
               </>
             )}
           </Dropdown>

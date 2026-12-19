@@ -439,6 +439,14 @@
   background: linear-gradient(160deg, #f0e3e5 0%, #faf3f4 100%);
 }
 
+.tpl-preview-klasik {
+  background: linear-gradient(160deg, #f3ecdd 0%, #fbf8f1 100%);
+}
+
+.tpl-preview-karir {
+  background: linear-gradient(160deg, #d9ecea 0%, #eef7f6 100%);
+}
+
 .tpl-badge {
   position: absolute;
   top: 14px;

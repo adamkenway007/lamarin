@@ -13,6 +13,7 @@ import {
   WidthType,
 } from 'docx';
 import { downloadBlob, formatAddress, formatBirthDate, formatDateLong, formatPeriod, formatYearRange, splitLines, splitParagraphs, slugify } from './helpers';
+import { renderCroppedPhotoDataUrl } from './photoCrop';
 
 const INK = '1F2430';
 const MUTED = '5B6475';
@@ -31,17 +32,27 @@ const ZERO_MARGINS = { marginUnitType: WidthType.DXA, top: 0, bottom: 0, left: 0
 
 const clean = (value) => String(value ?? '').trim();
 
-function resolveFont(data) {
-  const template = data.settings?.template;
-  if (template === 'generik') return 'Times New Roman';
-  switch (data.settings?.font) {
+function docxFontFor(id) {
+  switch (id) {
     case 'serif':
       return 'Georgia';
     case 'inter':
+    case 'arial':
       return 'Arial';
-    default:
+    case 'times':
+      return 'Times New Roman';
+    case 'jakarta':
       return 'Calibri';
+    default:
+      return null;
   }
+}
+
+function resolveFont(data) {
+  const template = data.settings?.template;
+  if (template === 'generik') return 'Times New Roman';
+  if (template === 'klasik') return 'Georgia';
+  return docxFontFor(data.settings?.font) || 'Calibri';
 }
 
 function resolveAccent(data) {
@@ -53,14 +64,42 @@ function resolveAccent(data) {
 
 function buildContext(data) {
   const template = data.settings?.template;
-  const isClassic = template === 'generik';
+  const isClassic = template === 'generik' || template === 'klasik';
+  const baseFont = resolveFont(data);
+  const baseSize = isClassic ? 23 : 21;
+  const typo = data.settings?.typography && typeof data.settings.typography === 'object' ? data.settings.typography : {};
+  const pickFont = (key) => docxFontFor(typo[key]?.font) || baseFont;
+  const pickSize = (key, fallback) => {
+    const n = Number(typo[key]?.size);
+    return Number.isFinite(n) && n >= 6 && n <= 40 ? Math.round(n * 2) : fallback;
+  };
+  const closingAlign = ['left', 'center', 'right'].includes(data.settings?.closingAlign)
+    ? data.settings.closingAlign
+    : 'right';
+  const alignment =
+    closingAlign === 'left'
+      ? AlignmentType.LEFT
+      : closingAlign === 'center'
+        ? AlignmentType.CENTER
+        : AlignmentType.RIGHT;
+  const bodyFont = pickFont('body');
+  const bodySize = pickSize('body', baseSize);
   return {
-    font: resolveFont(data),
+    font: bodyFont,
     accent: resolveAccent(data),
     isClassic,
-    size: isClassic ? 23 : 21,
-    small: isClassic ? 20 : 18,
-    heading: isClassic ? 24 : 23,
+    size: bodySize,
+    small: Math.max(16, bodySize - 2),
+    heading: pickSize('heading', isClassic ? 24 : 23),
+    headingFont: pickFont('heading'),
+    nameFont: pickFont('name'),
+    nameSize: pickSize('name', isClassic ? 40 : 44),
+    letterFont: pickFont('letter'),
+    letterSize: pickSize('letter', baseSize),
+    signatureFont: pickFont('signature'),
+    signatureSize: pickSize('signature', baseSize),
+    closingAlign,
+    closingAlignment: alignment,
     line: isClassic ? 300 : 280,
   };
 }
@@ -146,7 +185,7 @@ function sectionHeading(text, ctx) {
       new TextRun({
         text: clean(text).toUpperCase(),
         bold: true,
-        font: ctx.font,
+        font: ctx.headingFont,
         size: ctx.heading,
         color: ctx.accent,
         characterSpacing: 20,
@@ -201,11 +240,11 @@ function buildHeader(data, ctx, photo) {
   const contacts = contactList(profile);
   const fullName = clean(profile.fullName) || 'Nama Lengkap';
   const nameChildren = [
-    paragraph([textRun(fullName, ctx, { bold: true, size: ctx.isClassic ? 40 : 44, color: INK })], { after: 30, line: 240 }),
+    paragraph([textRun(fullName, ctx, { bold: true, font: ctx.nameFont, size: ctx.nameSize, color: INK })], { after: 30, line: 240 }),
   ];
   if (clean(profile.headline)) {
     nameChildren.push(
-      paragraph([textRun(profile.headline, ctx, { bold: true, size: ctx.isClassic ? 22 : 24, color: ctx.accent })], { after: 40, line: 240 })
+      paragraph([textRun(profile.headline, ctx, { bold: true, font: ctx.headingFont, size: Math.min(ctx.heading, ctx.nameSize - 6), color: ctx.accent })], { after: 40, line: 240 })
     );
   }
   if (contacts.length) {
@@ -370,6 +409,10 @@ async function buildCvChildren(data, ctx, photo) {
 /* Cover letter document                                               */
 /* ------------------------------------------------------------------ */
 
+function letterRun(text, ctx, extra = {}) {
+  return textRun(text, ctx, { font: ctx.letterFont, size: ctx.letterSize, ...extra });
+}
+
 async function buildCoverChildren(data, ctx, photo) {
   const profile = data.profile || {};
   const cover = data.cover || {};
@@ -377,7 +420,7 @@ async function buildCoverChildren(data, ctx, photo) {
 
   const placeDate = [clean(cover.city), formatDateLong(cover.date)].filter(Boolean).join(', ');
   if (placeDate) {
-    children.push(paragraph([textRun(placeDate, ctx, { color: MUTED })], { alignment: AlignmentType.RIGHT, after: 140, line: 260 }));
+    children.push(paragraph([letterRun(placeDate, ctx, { color: MUTED })], { alignment: AlignmentType.RIGHT, after: 140, line: 260 }));
   }
 
   const recipientName = clean(cover.recipientName);
@@ -386,10 +429,10 @@ async function buildCoverChildren(data, ctx, photo) {
   if (clean(cover.company)) recipientLines.push(clean(cover.company));
   splitLines(cover.companyAddress).forEach((line) => recipientLines.push(line));
 
-  children.push(paragraph([textRun('Kepada Yth.', ctx)], { after: 20, line: 270 }));
+  children.push(paragraph([letterRun('Kepada Yth.', ctx)], { after: 20, line: 270 }));
   recipientLines.forEach((line, index) => {
     children.push(
-      paragraph([textRun(line, ctx, index === recipientLines.length - 1 ? { bold: true } : {})], {
+      paragraph([letterRun(line, ctx, index === recipientLines.length - 1 ? { bold: true } : {})], {
         after: index === recipientLines.length - 1 ? 160 : 10,
         line: 265,
       })
@@ -398,7 +441,7 @@ async function buildCoverChildren(data, ctx, photo) {
 
   if (clean(cover.subject)) {
     children.push(
-      paragraph([textRun('Hal:', ctx, { bold: true }), textRun(` ${clean(cover.subject)}`, ctx, { bold: true, color: ctx.accent })], {
+      paragraph([letterRun('Hal:', ctx, { bold: true }), letterRun(` ${clean(cover.subject)}`, ctx, { bold: true, color: ctx.accent })], {
         after: 140,
         line: 265,
       })
@@ -407,7 +450,7 @@ async function buildCoverChildren(data, ctx, photo) {
 
   if (clean(cover.greeting)) {
     splitLines(cover.greeting.replace(/\n+/g, '\n')).forEach((line) => {
-      children.push(paragraph([textRun(line, ctx)], { after: 20, line: 270 }));
+      children.push(paragraph([letterRun(line, ctx)], { after: 20, line: 270 }));
     });
     children.push(spacer(80));
   }
@@ -415,19 +458,29 @@ async function buildCoverChildren(data, ctx, photo) {
   const paragraphs = splitParagraphs(cover.body);
   if (paragraphs.length) {
     paragraphs.forEach((text) => {
-      children.push(paragraph([textRun(text, ctx, { color: '2C3342' })], { alignment: AlignmentType.JUSTIFIED, after: 140, line: 300 }));
+      children.push(paragraph([letterRun(text, ctx, { color: '2C3342' })], { alignment: AlignmentType.JUSTIFIED, after: 140, line: 300 }));
     });
   } else {
-    children.push(paragraph([textRun('Tulis isi surat lamaran di editor Lamarin.', ctx, { color: SOFT, italics: true })], { after: 140 }));
+    children.push(paragraph([letterRun('Tulis isi surat lamaran di editor Lamarin.', ctx, { color: SOFT, italics: true })], { after: 140 }));
   }
 
   const closing = clean(cover.closing) || 'Hormat saya,';
-  children.push(paragraph([textRun(closing, ctx)], { before: 100, after: 60, line: 270, keepNext: true }));
+  const signOpts = { font: ctx.signatureFont, size: ctx.signatureSize };
+  children.push(
+    paragraph([letterRun(closing, ctx, signOpts)], {
+      alignment: ctx.closingAlignment,
+      before: 100,
+      after: 60,
+      line: 270,
+      keepNext: true,
+    })
+  );
   children.push(spacer(700));
 
   const name = clean(profile.fullName) || 'Nama Lengkap';
   children.push(
-    paragraph([textRun(name, ctx, { bold: true })], {
+    paragraph([letterRun(name, ctx, { ...signOpts, bold: true })], {
+      alignment: ctx.closingAlignment,
       after: 40,
       line: 260,
       border: ctx.isClassic ? { top: { style: BorderStyle.SINGLE, size: 4, color: '111111', space: 2 } } : undefined,
@@ -445,18 +498,38 @@ export async function downloadDocx(data, docType, title = 'Dokumen') {
   const ctx = buildContext(data);
   const template = data.settings?.template;
   const hidesPhoto = template === 'minimalis' || template === 'eksekutif';
-  const photo = hidesPhoto ? null : await fetchPhotoBytes(data.profile?.photo);
+  const photo = hidesPhoto ? null : await fetchPhotoBytes(await renderCroppedPhotoDataUrl(data.profile || {}));
+  const isBoth = docType === 'both';
   const isCover = docType === 'cover';
 
-  const children = isCover ? await buildCoverChildren(data, ctx, photo) : await buildCvChildren(data, ctx, photo);
+  let children;
+  if (isBoth) {
+    const coverChildren = await buildCoverChildren(data, ctx, photo);
+    const cvChildren = await buildCvChildren(data, ctx, photo);
+    children = [
+      ...coverChildren,
+      new Paragraph({
+        pageBreakBefore: true,
+        spacing: { before: 0, after: 0, line: 80 },
+        children: [new TextRun({ text: '', size: 2 })],
+      }),
+      ...cvChildren,
+    ];
+  } else {
+    children = isCover ? await buildCoverChildren(data, ctx, photo) : await buildCvChildren(data, ctx, photo);
+  }
   const margins = ctx.isClassic
     ? { top: 1200, right: 1440, bottom: 1134, left: 1440 }
     : { top: 1020, right: 1080, bottom: 1020, left: 1080 };
 
   const doc = new Document({
     creator: 'Lamarin',
-    title: title || (isCover ? 'Surat Lamaran' : 'CV'),
-    description: isCover ? 'Surat lamaran kerja dibuat dengan Lamarin' : 'Curriculum vitae dibuat dengan Lamarin',
+    title: title || (isBoth ? 'Surat Lamaran + CV' : isCover ? 'Surat Lamaran' : 'CV'),
+    description: isBoth
+      ? 'Surat lamaran dan CV dibuat dengan Lamarin'
+      : isCover
+        ? 'Surat lamaran kerja dibuat dengan Lamarin'
+        : 'Curriculum vitae dibuat dengan Lamarin',
     styles: {
       default: {
         document: {
@@ -479,7 +552,7 @@ export async function downloadDocx(data, docType, title = 'Dokumen') {
   });
 
   const blob = await Packer.toBlob(doc);
-  const filename = `${slugify(title, isCover ? 'surat-lamaran' : 'cv')}.docx`;
+  const filename = `${slugify(title, isBoth ? 'paket-lamaran' : isCover ? 'surat-lamaran' : 'cv')}.docx`;
   downloadBlob(blob, filename, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
   return { filename, size: blob.size };
 }

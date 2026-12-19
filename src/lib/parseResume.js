@@ -488,9 +488,39 @@ const RANGE_RE = new RegExp(
   'i'
 );
 const SINGLE_YEAR_RE = new RegExp(`(?:tahun\\s+)?(${YEAR_TOKEN})\\b`, 'i');
+const MONTH_PATTERN = Object.keys(MONTHS).sort((a, b) => b.length - a.length).join('|');
+const MONTH_RANGE_RE = new RegExp(
+  `(?:bulan\\s+)?\\b(${MONTH_PATTERN})\\b\\.?\\s*(${YEAR_TOKEN})?\\s*(?:-|s\\/d|sampai|hingga|to|\\/)\\s*(?:(sekarang|now|present|saat ini)|\\b(${MONTH_PATTERN})\\b\\.?\\s*(${YEAR_TOKEN})?)`,
+  'i'
+);
+const MONTH_YEAR_RE = new RegExp(`(?:bulan\\s+)?\\b(${MONTH_PATTERN})\\b\\.?\\s+(${YEAR_TOKEN})\\b`, 'i');
 
 function parseYearRange(line) {
   const value = String(line || '');
+  const monthRange = value.match(MONTH_RANGE_RE);
+  if (monthRange) {
+    const startMonth = MONTHS[monthRange[1].toLowerCase()];
+    const current = Boolean(monthRange[3]);
+    const endMonth = current ? 0 : MONTHS[String(monthRange[4] || '').toLowerCase()];
+    const startYear = monthRange[2] || monthRange[5];
+    const endYear = monthRange[5] || monthRange[2];
+    if (startMonth && (current || endMonth) && startYear) {
+      return {
+        start: `${startYear}-${pad2(startMonth)}`,
+        end: current ? '' : `${endYear}-${pad2(endMonth)}`,
+        current,
+        raw: monthRange[0],
+        index: monthRange.index,
+      };
+    }
+  }
+  const monthYear = value.match(MONTH_YEAR_RE);
+  if (monthYear) {
+    const month = MONTHS[monthYear[1].toLowerCase()];
+    if (month) {
+      return { start: `${monthYear[2]}-${pad2(month)}`, end: '', current: false, raw: monthYear[0], index: monthYear.index, single: true };
+    }
+  }
   const range = value.match(RANGE_RE);
   if (range) {
     const current = /sekarang|now|present|saat ini/i.test(range[2]);

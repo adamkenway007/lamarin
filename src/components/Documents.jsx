@@ -12,6 +12,8 @@ import {
   FileText,
   PenLine,
 } from 'lucide-react';
+import { TYPO_SECTIONS } from '../data/sample';
+import { photoTransformStyle } from '../lib/photoCrop';
 import {
   formatMonth,
   formatPeriod,
@@ -60,7 +62,15 @@ function getPersonal(profile) {
 
 const LEVEL_ORDER = ['Dasar', 'Menengah', 'Mahir', 'Native'];
 
-function DocAvatar({ photo, name, className = '' }) {
+const SECTION_FONT_CSS = {
+  jakarta: "'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', 'Segoe UI', sans-serif",
+  inter: "'Inter Variable', Inter, Arial, sans-serif",
+  serif: "'Source Serif 4 Variable', 'Source Serif 4', Georgia, serif",
+  arial: 'Arial, Helvetica, sans-serif',
+  times: "'Times New Roman', Times, serif",
+};
+
+function DocAvatar({ photo, name, className = '', crop }) {
   const [broken, setBroken] = useState(false);
   useEffect(() => {
     setBroken(false);
@@ -68,13 +78,16 @@ function DocAvatar({ photo, name, className = '' }) {
 
   if (photo && !broken) {
     return (
-      <img
-        className={className}
-        src={photo}
-        alt={name ? `Foto ${name}` : 'Foto profil'}
-        draggable="false"
-        onError={() => setBroken(true)}
-      />
+      <span className={`${className} doc-photo-frame`}>
+        <img
+          className="doc-photo-img"
+          style={photoTransformStyle(crop || {})}
+          src={photo}
+          alt={name ? `Foto ${name}` : 'Foto profil'}
+          draggable="false"
+          onError={() => setBroken(true)}
+        />
+      </span>
     );
   }
   const ini = initials(name);
@@ -222,7 +235,7 @@ function Profesional({ data, profile, isCover, common }) {
     <>
       <aside className="p-side">
         <div className="p-side-head">
-          <DocAvatar photo={profile.photo} name={profile.fullName} className="p-avatar" />
+          <DocAvatar photo={profile.photo} name={profile.fullName} className="p-avatar" crop={profile} />
           <h1 className="p-name">{clean(profile.fullName) || 'Nama Lengkap'}</h1>
           {nonEmpty(profile.headline) && <p className="p-role">{clean(profile.headline)}</p>}
         </div>
@@ -364,7 +377,7 @@ function ModernHeader({ profile, isCover }) {
           </div>
         )}
       </div>
-      {nonEmpty(profile.photo) && <DocAvatar photo={profile.photo} name={profile.fullName} className="m-photo" />}
+      {nonEmpty(profile.photo) && <DocAvatar photo={profile.photo} name={profile.fullName} className="m-photo" crop={profile} />}
     </header>
   );
 }
@@ -539,7 +552,7 @@ function Kreatif({ data, profile, isCover, common }) {
     <>
       <aside className="k-aside">
         <div className="k-photo-wrap">
-          <DocAvatar photo={profile.photo} name={profile.fullName} className="k-photo" />
+          <DocAvatar photo={profile.photo} name={profile.fullName} className="k-photo" crop={profile} />
         </div>
 
         {isCover && (
@@ -669,7 +682,7 @@ function GenericLetter({ data, profile }) {
           ))}
         </div>
         <div className="g-letter-side">
-          {nonEmpty(profile.photo) && <DocAvatar photo={profile.photo} name={profile.fullName} className="g-photo" />}
+          {nonEmpty(profile.photo) && <DocAvatar photo={profile.photo} name={profile.fullName} className="g-photo" crop={profile} />}
           {placeDate && <p className="g-letter-date">{placeDate}</p>}
         </div>
       </div>
@@ -716,7 +729,7 @@ function GenericCv({ data, profile, common }) {
     <div className="g-cv">
       <header className="g-cv-head">
         <h1 className="g-cv-title">Daftar Riwayat Hidup</h1>
-        {nonEmpty(profile.photo) && <DocAvatar photo={profile.photo} name={profile.fullName} className="g-photo g-photo-cv" />}
+        {nonEmpty(profile.photo) && <DocAvatar photo={profile.photo} name={profile.fullName} className="g-photo g-photo-cv" crop={profile} />}
       </header>
 
       {rows.length > 0 && (
@@ -999,13 +1012,30 @@ export default function DocPage({ data, docType = 'cv' }) {
   const profile = data?.profile || {};
   const cover = data?.cover || {};
   const settings = data?.settings || {};
-  const template = ['profesional', 'modern', 'minimalis', 'kreatif', 'generik', 'eksekutif'].includes(settings.template)
+  const template = ['profesional', 'modern', 'minimalis', 'kreatif', 'generik', 'eksekutif', 'klasik', 'karir'].includes(settings.template)
     ? settings.template
     : 'profesional';
+  const baseTemplate = template === 'klasik' ? 'generik' : template === 'karir' ? 'modern' : template;
   const font = ['jakarta', 'inter', 'serif'].includes(settings.font) ? settings.font : 'jakarta';
   const density = ['rapat', 'normal', 'lega'].includes(settings.density) ? settings.density : 'normal';
+  const closingAlign = ['left', 'center', 'right'].includes(settings.closingAlign) ? settings.closingAlign : 'right';
   const accent = /^#[0-9a-fA-F]{6}$/.test(settings.accent || '') ? settings.accent : '#1E3A5F';
   const style = { '--accent': accent, '--accent-rgb': hexToRgb(accent) };
+  const typoClasses = [];
+  const typography = settings.typography && typeof settings.typography === 'object' ? settings.typography : {};
+  TYPO_SECTIONS.forEach(({ key }) => {
+    const item = typography[key];
+    if (!item) return;
+    if (item.font && item.font !== 'inherit' && SECTION_FONT_CSS[item.font]) {
+      typoClasses.push(`ov-${key}-font`);
+      style[`--ov-${key}-font`] = SECTION_FONT_CSS[item.font];
+    }
+    const size = Number(item.size);
+    if (Number.isFinite(size) && size >= 6 && size <= 40) {
+      typoClasses.push(`ov-${key}-size`);
+      style[`--ov-${key}-size`] = `${size}pt`;
+    }
+  });
   const isCover = docType === 'cover';
 
   const common = {
@@ -1047,13 +1077,18 @@ export default function DocPage({ data, docType = 'cv' }) {
   }
 
   return (
-    <article className={`doc-page tpl-${template} font-${font} density-${density} doc-${isCover ? 'cover' : 'cv'}`} style={style}>
+    <article
+      className={`doc-page tpl-${baseTemplate}${baseTemplate !== template ? ` tpl-${template}` : ''} font-${font} density-${density} sign-${closingAlign} doc-${isCover ? 'cover' : 'cv'}${typoClasses.length ? ` ${typoClasses.join(' ')}` : ''}`}
+      style={style}
+    >
       {template === 'profesional' && <Profesional data={data} profile={profile} isCover={isCover} common={common} />}
       {template === 'modern' && <Modern data={data} profile={profile} isCover={isCover} common={common} />}
       {template === 'minimalis' && <Minimalis data={data} profile={profile} isCover={isCover} common={common} />}
       {template === 'kreatif' && <Kreatif data={data} profile={profile} isCover={isCover} common={common} />}
       {template === 'generik' && <Generik data={data} profile={profile} isCover={isCover} common={common} />}
       {template === 'eksekutif' && <Eksekutif data={data} profile={profile} isCover={isCover} common={common} />}
+      {template === 'klasik' && <Generik data={data} profile={profile} isCover={isCover} common={common} />}
+      {template === 'karir' && <Modern data={data} profile={profile} isCover={isCover} common={common} />}
     </article>
   );
 }

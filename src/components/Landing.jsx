@@ -49,14 +49,14 @@ const FEATURES = [
   {
     icon: LayoutTemplate,
     tone: 'lime',
-    title: 'Enam template, tiga font',
-    desc: 'Profesional, Modern, Minimalis, Kreatif, Generik, dan Eksekutif. Ganti font, spasi, dan warna sesuka hati.',
+    title: 'Delapan template, font per bagian',
+    desc: 'Profesional, Modern, Minimalis, Kreatif, Generik, Eksekutif, Klasik, dan Karir. Atur posisi foto, rata tanda tangan, serta jenis dan ukuran font tiap bagian.',
   },
   {
     icon: Mail,
     tone: 'coral',
     title: 'CV + surat lamaran',
-    desc: 'Buat dua dokumen dari data yang sama, lengkap dengan draf surat otomatis yang bisa diedit bebas.',
+    desc: 'Buat dua dokumen dari data yang sama, lengkap dengan empat versi draf surat otomatis. Bisa diunduh terpisah atau dalam satu paket 2 halaman.',
   },
   {
     icon: Download,
@@ -229,8 +229,8 @@ export default function Landing({ onStart }) {
             <SectionHeading
               center
               kicker="Pilih gayamu"
-              title="Enam template, satu tujuan: terlihat profesional."
-              desc="Semua template bisa dipakai untuk CV maupun surat lamaran, termasuk gaya Generik resmi Indonesia. Ganti kapan saja tanpa mengisi ulang data."
+              title="Delapan template, satu tujuan: terlihat profesional."
+              desc="Semua template bisa dipakai untuk CV maupun surat lamaran, termasuk gaya Generik dan Klasik resmi Indonesia. Ganti kapan saja tanpa mengisi ulang data."
             />
             <div className="tpl-grid">
               {TEMPLATES.map((template) => (

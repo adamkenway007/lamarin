@@ -6,11 +6,15 @@ Aplikasi web gratis untuk membuat **CV** dan **surat lamaran kerja** dalam forma
 
 ## Fitur
 
-- **6 template** untuk CV dan surat lamaran: Profesional, Modern, Minimalis (ATS-friendly), Kreatif, **Generik** (format surat resmi Indonesia hitam-putih, mirip lamaran SMK/instansi), dan **Eksekutif** (satu kolom formal).
+- **8 template** untuk CV dan surat lamaran: Profesional, Modern, Minimalis (ATS-friendly), Kreatif, **Generik** (format surat resmi Indonesia hitam-putih, mirip lamaran SMK/instansi), **Eksekutif** (satu kolom formal), **Klasik** (serif formal dengan garis ganda), dan **Karir** (bilah aksen samping, nama besar).
+- **Atur posisi foto**: geser foto langsung di kotak pratinjau, atur putar (-180° sampai 180°) dan perbesar (1× sampai 3×). Hasilnya ikut ke pratinjau, PDF, dan DOCX.
 - **Pratinjau A4 langsung** saat mengetik, dengan pilihan font, warna aksen, jarak spasi, dan zoom.
+- **Font & ukuran per bagian**: atur jenis font dan ukuran (pt) untuk Nama, Judul & subjudul, Isi CV, Isi surat lamaran, serta Salam penutup & tanda tangan.
+- **Posisi salam penutup**: rata kiri, tengah, atau kanan untuk “Hormat saya” dan nama tanda tangan (termasuk CV template Generik/Klasik).
 - **Unduh PDF (.pdf)** langsung jadi (A4, multi-halaman) dan **Unduh DOCX (.docx)** yang bisa diedit di Word, WPS, atau Google Docs.
+- **Paket 2 halaman**: unduh surat lamaran + CV dalam satu file PDF atau DOCX (halaman 1 surat, halaman 2 CV).
 - **Unggah CV / surat lamaran lama (.docx atau .pdf)** untuk membaca teks dan foto secara otomatis, lalu mengisi data pribadi, pendidikan, pengalaman, keahlian, bahasa, sertifikasi, dan surat lamaran. Semua hasilnya bisa diedit manual.
-- **Draf surat lamaran otomatis** dari data profil.
+- **4 versi draf surat lamaran otomatis** dari data profil: Formal, Ringkas, Percaya diri, dan Hangat.
 - **Simpan otomatis** di peramban (localStorage), ekspor/impor data JSON, muat data contoh, dan mulai dari kosong.
 - **Responsif** di HP dengan tab "Isi data" dan "Pratinjau".
 

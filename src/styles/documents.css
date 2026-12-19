@@ -1783,3 +1783,296 @@
 .tpl-eksekutif .e-letter .letter-sign {
   break-inside: avoid;
 }
+
+/* ------------------------------------------------------------------ */
+/* Photo positioning (pan, zoom, rotate)                              */
+/* ------------------------------------------------------------------ */
+
+.doc-page .doc-photo-frame {
+  display: block;
+  flex: none;
+  overflow: hidden;
+}
+
+.doc-page .doc-photo-frame > .doc-photo-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  border-radius: inherit;
+  object-fit: cover;
+  object-position: center;
+  transform-origin: center center;
+  transform: translate(var(--ph-x, 0%), var(--ph-y, 0%)) scale(var(--ph-scale, 1)) rotate(var(--ph-rotate, 0deg));
+}
+
+/* ------------------------------------------------------------------ */
+/* Closing signature alignment                                         */
+/* ------------------------------------------------------------------ */
+
+.doc-page.sign-left .letter-closing,
+.doc-page.sign-left .letter-sign {
+  align-items: flex-start;
+  text-align: left;
+}
+
+.doc-page.sign-center .letter-closing,
+.doc-page.sign-center .letter-sign {
+  align-items: center;
+  text-align: center;
+}
+
+.doc-page.sign-right .letter-closing,
+.doc-page.sign-right .letter-sign {
+  align-items: flex-end;
+  text-align: right;
+}
+
+.doc-page.sign-left .letter-sign {
+  margin-right: auto;
+}
+
+.doc-page.sign-center .letter-sign {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.doc-page.sign-right .letter-sign {
+  margin-left: auto;
+}
+
+.doc-page.tpl-generik.sign-left .g-letter-sign {
+  align-self: flex-start;
+  align-items: flex-start;
+  margin-left: 0;
+  margin-right: auto;
+  padding-left: 10px;
+  padding-right: 0;
+  text-align: left;
+}
+
+.doc-page.tpl-generik.sign-center .g-letter-sign {
+  align-self: center;
+  align-items: center;
+  margin-left: auto;
+  margin-right: auto;
+  text-align: center;
+}
+
+.doc-page.tpl-generik.sign-right .g-letter-sign {
+  align-self: flex-end;
+  align-items: center;
+  margin-left: auto;
+  text-align: center;
+}
+
+.doc-page.tpl-generik.sign-left .g-cv-sign-name {
+  align-items: flex-start;
+  padding-left: 0;
+  padding-right: 0;
+  text-align: left;
+}
+
+.doc-page.tpl-generik.sign-center .g-cv-sign-name {
+  align-items: center;
+  padding-left: 0;
+  padding-right: 0;
+  text-align: center;
+}
+
+.doc-page.tpl-generik.sign-right .g-cv-sign-name {
+  align-items: flex-end;
+  text-align: center;
+}
+
+/* ------------------------------------------------------------------ */
+/* Per-section typography overrides                                    */
+/* ------------------------------------------------------------------ */
+
+/* Body (CV) */
+.doc-page.doc-cv.ov-body-font :is(.p-main, .p-main *, .p-side, .p-side *, .m-body, .m-body *, .mn-body, .mn-body *, .k-main, .k-main *, .k-aside, .k-aside *, .g-cv, .g-cv *, .e-body, .e-body *) {
+  font-family: var(--ov-body-font) !important;
+}
+
+.doc-page.doc-cv.ov-body-size :is(.p-main, .p-main *, .p-side, .p-side *, .m-body, .m-body *, .mn-body, .mn-body *, .k-main, .k-main *, .k-aside, .k-aside *, .g-cv, .g-cv *, .e-body, .e-body *) {
+  font-size: var(--ov-body-size) !important;
+}
+
+.doc-page.ov-body-size .p-avatar.doc-avatar-fallback {
+  font-size: 32px !important;
+}
+
+.doc-page.ov-body-size .m-photo.doc-avatar-fallback {
+  font-size: 24px !important;
+}
+
+.doc-page.ov-body-size .k-photo.doc-avatar-fallback {
+  font-size: 38px !important;
+}
+
+/* Cover letter body */
+.doc-page.ov-letter-font :is(.letter-body, .letter-body *, .g-letter, .g-letter *) {
+  font-family: var(--ov-letter-font) !important;
+}
+
+.doc-page.ov-letter-size :is(.letter-body, .letter-body *, .g-letter, .g-letter *) {
+  font-size: var(--ov-letter-size) !important;
+}
+
+/* Name */
+.doc-page:is(.doc-cv, .doc-cover).ov-name-font :is(.p-name, .m-name, .mn-name, .k-name, .k-side-name, .g-cv-title, .e-name) {
+  font-family: var(--ov-name-font) !important;
+}
+
+.doc-page:is(.doc-cv, .doc-cover).ov-name-size :is(.p-name, .m-name, .mn-name, .k-name, .k-side-name, .g-cv-title, .e-name) {
+  font-size: var(--ov-name-size) !important;
+}
+
+/* Section headings, role and subtitles */
+.doc-page:is(.doc-cv, .doc-cover).ov-heading-font :is(.p-role, .p-heading, .p-side-title, .m-role, .m-section-title, .mn-role, .mn-section-title, .k-role, .k-section-title, .k-side-role, .k-side-title, .g-heading, .g-letter-subject, .e-role, .e-section-title) {
+  font-family: var(--ov-heading-font) !important;
+}
+
+.doc-page:is(.doc-cv, .doc-cover).ov-heading-size :is(.p-role, .p-heading, .p-side-title, .m-role, .m-section-title, .mn-role, .mn-section-title, .k-role, .k-section-title, .k-side-role, .k-side-title, .g-heading, .g-letter-subject, .e-role, .e-section-title) {
+  font-size: var(--ov-heading-size) !important;
+}
+
+/* Closing and signature (placed last so it wins over the letter body) */
+.doc-page.ov-signature-font :is(.letter-closing, .letter-sign, .letter-sign *, .g-letter-sign, .g-letter-sign *, .g-cv-sign, .g-cv-sign *) {
+  font-family: var(--ov-signature-font) !important;
+}
+
+.doc-page.ov-signature-size :is(.letter-closing, .letter-sign, .letter-sign *, .g-letter-sign, .g-letter-sign *, .g-cv-sign, .g-cv-sign *) {
+  font-size: var(--ov-signature-size) !important;
+}
+
+/* ------------------------------------------------------------------ */
+/* Template 7 — Klasik (memakai markup Generik + gaya klasik)          */
+/* ------------------------------------------------------------------ */
+
+.tpl-klasik {
+  background: #fffdf9;
+}
+
+.tpl-klasik .g-letter,
+.tpl-klasik .g-cv {
+  padding: 58px 72px 56px;
+  color: #2a2418;
+}
+
+.tpl-klasik .g-cv-title {
+  padding: 9px 0 7px;
+  border-top: 2px solid var(--accent);
+  border-bottom: 1px solid rgba(var(--accent-rgb), 0.45);
+  font-size: 18px;
+  letter-spacing: 0.16em;
+  text-align: center;
+  text-decoration: none;
+  color: var(--accent);
+}
+
+.tpl-klasik .g-heading {
+  border-bottom: 3px double var(--accent);
+  letter-spacing: 0.14em;
+  text-align: center;
+  color: var(--accent);
+}
+
+.tpl-klasik .g-letter-subject {
+  margin: 2px 0 18px;
+  padding: 8px 0;
+  border-top: 2px solid var(--accent);
+  border-bottom: 1px solid rgba(var(--accent-rgb), 0.45);
+  font-size: 12.3px;
+  letter-spacing: 0.04em;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.tpl-klasik .g-photo {
+  padding: 3px;
+  border: 3px double var(--accent);
+  background: #ffffff;
+}
+
+.tpl-klasik .g-num,
+.tpl-klasik .g-colon {
+  color: var(--accent);
+}
+
+.tpl-klasik .g-desc li::before {
+  color: var(--accent);
+}
+
+/* ------------------------------------------------------------------ */
+/* Template 8 — Karir (memakai markup Modern + gaya tegas)             */
+/* ------------------------------------------------------------------ */
+
+.tpl-karir .m-header {
+  margin-bottom: 24px;
+  padding: 4px 0 4px 22px;
+  border-bottom: none;
+  border-left: 8px solid var(--accent);
+}
+
+.tpl-karir.doc-cover .m-header {
+  margin-bottom: 26px;
+  padding-bottom: 4px;
+}
+
+.tpl-karir .m-name {
+  font-size: 33px;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: #102f30;
+}
+
+.tpl-karir.doc-cover .m-name {
+  font-size: 29px;
+}
+
+.tpl-karir .m-role {
+  font-size: 10.6px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.tpl-karir .m-photo {
+  width: 92px;
+  height: 100px;
+  border-radius: 12px;
+  box-shadow: 0 0 0 5px rgba(var(--accent-rgb), 0.12);
+}
+
+.tpl-karir .m-section-title {
+  padding-left: 10px;
+  border-left: 4px solid var(--accent);
+  letter-spacing: 0.1em;
+}
+
+.tpl-karir .m-section-title::after {
+  display: none;
+}
+
+.tpl-karir .m-timeline {
+  border-left-style: dashed;
+}
+
+.tpl-karir .exp-period {
+  border: 1px solid rgba(var(--accent-rgb), 0.35);
+  border-radius: 4px;
+  background: transparent;
+}
+
+.tpl-karir .m-skill {
+  border: 1px solid rgba(var(--accent-rgb), 0.22);
+  border-radius: 4px;
+  background: rgba(var(--accent-rgb), 0.06);
+}
+
+.tpl-karir .edu-item {
+  padding-left: 0;
+  border-left: none;
+}
