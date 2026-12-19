@@ -214,13 +214,18 @@ function PhotoField({ profile, updateProfile, notify }) {
     if (!drag || drag.pointerId !== event.pointerId) return;
     const dx = ((event.clientX - drag.startX) / drag.width) * 100;
     const dy = ((event.clientY - drag.startY) / drag.height) * 100;
+    // At 1x the photo already fills the frame, so there is no room to pan.
+    // Give a little overflow automatically as soon as the user starts dragging.
+    const current = photoCropMetrics({ photoZoom: draft.zoom, photoRotate: draft.rotate });
+    const moved = Math.abs(event.clientX - drag.startX) > 1.5 || Math.abs(event.clientY - drag.startY) > 1.5;
+    const zoom = current.maxOffset < 1 && moved ? 1.35 : draft.zoom;
     const metrics = photoCropMetrics({
-      photoZoom: draft.zoom,
+      photoZoom: zoom,
       photoRotate: draft.rotate,
       photoX: drag.originX + dx,
       photoY: drag.originY + dy,
     });
-    setDraft((previous) => ({ ...previous, x: metrics.x, y: metrics.y }));
+    setDraft((previous) => ({ ...previous, zoom, x: metrics.x, y: metrics.y }));
   };
 
   const onDragEnd = (event) => {
@@ -357,7 +362,7 @@ function PhotoField({ profile, updateProfile, notify }) {
                       Reset
                     </button>
                   </div>
-                  <p className="photo-adjust-hint">Perbesar dulu jika ingin menggeser foto lebih leluasa.</p>
+                  <p className="photo-adjust-hint">Seret foto di bingkai untuk menggeser. Saat mulai digeser, foto otomatis diperbesar sedikit; atur slider Perbesar untuk menggeser lebih jauh.</p>
                 </div>
               </div>
 
